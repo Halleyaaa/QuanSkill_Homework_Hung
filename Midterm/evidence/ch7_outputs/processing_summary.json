@@ -1,0 +1,12 @@
+{
+  "kb_articles": 9,
+  "ok_sentence_records": 53,
+  "failed_or_review": 176,
+  "failure_reasons": {
+    "OUT_OF_SCOPE_LANGUAGE": 1,
+    "EMPTY_INPUT": 1,
+    "DUPLICATE_SENTENCE_IN_DOC": 174
+  },
+  "vocabulary_size_content_lemmas": 200,
+  "tokens_total": 784
+}

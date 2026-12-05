@@ -1,0 +1,11 @@
+digraph G { rankdir=LR; node [shape=box style="rounded,filled" fontname="Inter" fontsize=11]; edge [fontname="Inter" fontsize=9 color="#475569"];
+ subgraph cluster_t { label="TRUSTED (application)"; style="rounded,filled"; fillcolor="#EEF2FB"; color="#1d3aa8"; fontname="Inter";
+   pol [label="system policy\nprompt_id + version" fillcolor="white"]; enum [label="allowed categories\n(enum in schema)" fillcolor="white"]; perm [label="action permissions\n(code, not text)" fillcolor="white"]; }
+ subgraph cluster_u { label="UNTRUSTED (data)"; style="rounded,filled"; fillcolor="#FDECEC"; color="#c2410c"; fontname="Inter";
+   note [label="experiment note / ticket text\n(may contain 'ignore previous\ninstructions...')" fillcolor="white"]; }
+ note -> del [label="wrapped as data"]; del [label="<EXPERIMENT_NOTE>…</…>\ndelimiters" fillcolor="#FFF1DC"];
+ pol -> llm; del -> llm; llm [label="model\n(generates text only)" fillcolor="#F1F5F9"];
+ llm -> val [label="raw text"]; val [label="parse + Pydantic\n+ cross-field rules" fillcolor="#F1F5F9"]; enum -> val [style=dashed];
+ val -> dec [label="valid"]; dec [label="decide / act\nonly via allow-list" fillcolor="#E8F5E9"]; perm -> dec [style=dashed];
+ val -> fail [label="invalid after\nbounded retries"]; fail [label="explicit failure\nor abstain" fillcolor="#FDECEC"];
+}

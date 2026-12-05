@@ -1,12 +1,13 @@
-# QuanSkill – AI Engineering & Deployment · Homework
+# W4: Chapter 6, Deep Learning Foundations (Pre-Gradient homework)
 
-**Student:** Nguyen Tien Viet Hung · **Track:** Customer Support Assistant
+Student: **Nguyen Tien Viet Hung** · K10 · Scope §6.1–6.14 (printed pp. 536–558)
 
-| Week | Topic | Folder | Status |
-| --- | --- | --- | --- |
-| W1 | Chapter 3 – From Business Pain to AI Opportunity | [`W1/`](W1/) | Problem framing |
-| W2 | Chapter 4 – From Available Data to AI-Ready Data | [`W2/`](W2/) | READY WITH CONDITIONS ([report](W2/reports/week02_data_readiness.md)) |
-| W3 | Chapter 5 – Build the Simplest Baseline First | [`W3/`](W3/) | Baseline + error audit ([response](W3/QuanSkill_Chapter5_Week3_Response_Hung.pdf)) |
-| W4 | Chapter 6 – Deep Learning Foundations (pre-gradient) | [`W4/`](W4/) | Forward-pass fundamentals ([written](W4/QS_K10_C6_PreGradient_HW_NguyenTienVietHung.pdf)) |
+| File | Content |
+|---|---|
+| `QS_K10_C6_PreGradient_HW_NguyenTienVietHung.ipynb` | Colab notebook, executed top to bottom: hand solution → instructor check cell (unchanged) → hand-vs-code comparison → mismatch explanation, for Q1–Q8 |
+| `QS_K10_C6_PreGradient_HW_NguyenTienVietHung.pdf` | Written homework: the same content with all code outputs |
 
-Each week's folder has its own README.
+Key answers: Q2 z = 1.11, σ = 0.7521 · Q4 z = [2.0, −1.7, 2.2], h = [2.0, 0, 2.2] · Q5 257 vs 2,561 parameters (9.97×) ·
+Q6 z³ = 0.942, p = 0.7195 · Q7 Z = [[1.2, −0.4], [−0.4, 0.4], [0.9, −0.3], [−0.5, 1.7]] · Q8 401 parameters, output (4, 1).
+
+No gradients, `backward()`, autograd or optimizer updates are used.

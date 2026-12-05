@@ -1,0 +1,8 @@
+digraph G { rankdir=TB; bgcolor="white"; node [shape=box style="rounded,filled" fillcolor="#EEF2FB" color="#1d3aa8" fontname="Inter" fontsize=11]; edge [color="#475569" fontname="Inter" fontsize=9];
+ z [label="logits z\n(one per vocab token)"]; t [label="divide by T\nz / T"]; s [label="stable softmax\nsubtract max, exp, normalise"];
+ f [label="candidate filter\ntop-k (fixed count)\nor top-p (cum. mass ≥ p)"]; r [label="renormalise\nexcluded → 0"];
+ d [label="decide" shape=diamond fillcolor="#FFF1DC" color="#f08c00"]; g [label="greedy: argmax"]; sm [label="sample from\nfiltered dist."];
+ o [label="next token → append\nstop at EOS / stop seq / max_new_tokens" fillcolor="#E8F5E9" color="#2e7d32"];
+ z->t->s->f->r->d; d->g [label="do_sample=False"]; d->sm [label="do_sample=True"]; g->o; sm->o;
+ w [label="context check BEFORE call:\ninput + reserved output ≤ window\n(else reject / trim with a log)" shape=note fillcolor="#FDECEC" color="#c2410c"]; w->z [style=dashed];
+}

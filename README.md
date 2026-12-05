@@ -1,7 +1,16 @@
-# QuanSkill – AI Engineering & Deployment
+# QuanSkill – AI Engineering & Deployment · Homework
 
-Course work, organized by week.
+**Student:** Nguyen Tien Viet Hung · K10 · **Track:** Customer Support Assistant (fictional retailer ShopNova, synthetic data)
 
-| Week | Topic | Folder |
-| --- | --- | --- |
-| 1 | Chapter 3 – From Business Pain to AI Opportunity | [`Week1/`](Week1/) |
+| Folder | Chapter | Content | Status / headline |
+| --- | --- | --- | --- |
+| [`W1/`](W1/) | Ch3 – From Business Pain to AI Opportunity | Problem framing | B₀ 14 min (assumed) → target 6 min |
+| [`W2/`](W2/) | Ch4 – From Available Data to AI-Ready Data | Data-readiness pipeline + tests | READY WITH CONDITIONS (720 = 556 + 124 + 40) |
+| [`W3/`](W3/) | Ch5 – Classical ML baseline | Executed notebook + response | RF test F1 0.667; 2 of 4 FN are label errors |
+| [`W4/`](W4/) | Ch6 – Pre-gradient homework | Hand maths + checks | forward pass, parameter counts, proofs |
+| W5 | Ch7 – NLP | *HW files not yet submitted* | see `Midterm/evidence/ch7_text_pipeline_midterm.ipynb` |
+| [`W6/`](W6/) | Ch8 – Embeddings & semantic search | Notebook (Colab) + findings report + index | MiniLM MRR 1.000 vs TF-IDF 0.833 (q01–q10) |
+| [`W7/`](W7/) | Ch9 – Controlled generation (HW02) | Notebook + answer PDF + prompts | mock adapter; validity 0.833 → 1.0 |
+| [`Midterm/`](Midterm/) | Ch1–9 | Report, slides, evidence | — |
+
+Each folder has its own README. No API keys, credentials or real personal data are stored in this repository.

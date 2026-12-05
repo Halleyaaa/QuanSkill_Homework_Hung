@@ -1,0 +1,12 @@
+digraph G { rankdir=TB; nodesep=0.35; ranksep=0.35; node [shape=box style="rounded,filled" fillcolor="#EEF2FB" color="#1d3aa8" fontname="Inter" fontsize=10.5]; edge [color="#475569" fontname="Inter" fontsize=9];
+ req [label="Request\nagent question +\nticket text (redacted)"]; pr [label="Prompt builder\nsupport_reply v1.0\nschema v1"]; mi [label="Model interface\ngenerate(messages, config)"];
+ ad [label="Adapter\nMock (tests) | local Qwen | hosted API" fillcolor="#FFF1DC" color="#f08c00"];
+ pa [label="Parse\nstrict JSON"]; va [label="Validate\nPydantic + rules\n(intent enum, ≤3 points,\nabstain consistency)"];
+ de [label="Decide" shape=diamond fillcolor="#FFF1DC" color="#f08c00"];
+ out [label="Output to agent\ndraft reply + intent\n(agent reviews, sends)" fillcolor="#E8F5E9" color="#2e7d32"];
+ esc [label="Escalate to human\nrefund/payment dispute,\nabstained, or failed" fillcolor="#FDECEC" color="#c2410c"];
+ tr [label="Trace log\nrequest_id, versions,\nretries, validity, latency,\ninput hash (no raw PII)" shape=note fillcolor="#F1F5F9" color="#64748b"];
+ req->pr->mi->ad->pa->va->de; de->out [label="valid & answerable"]; de->esc [label="abstain / policy rule"];
+ va->mi [label="invalid → retry\n(≤ MAX_RETRIES)" style=dashed color="#c2410c"]; va->esc [label="still invalid" color="#c2410c"];
+ {pa va de}->tr [style=dotted arrowhead=none];
+}

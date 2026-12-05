@@ -1,0 +1,15 @@
+digraph G { rankdir=LR; nodesep=0.3; ranksep=0.35; node [shape=box style="rounded,filled" fontname="Inter" fontsize=10]; edge [color="#475569" fontname="Inter" fontsize=8.5];
+ frame [label="FRAME (Ch3)\nTier-1 agent, repeated policy\nquestions; B₀ 14 min → 6 min" fillcolor="#E8F5E9" color="#2e7d32"];
+ data  [label="DATA (Ch4)\nraw → validate → publish/review/\nquarantine; 720 = 556+124+40" fillcolor="#E8F5E9" color="#2e7d32"];
+ base  [label="BASELINE (Ch5–6)\nRF relevance baseline;\nMLP compared, not adopted" fillcolor="#EEF2FB" color="#1d3aa8"];
+ text  [label="TEXT (Ch7)\nsentence records on my KB\n(midterm notebook)" fillcolor="#E8F5E9" color="#2e7d32"];
+ ret   [label="RETRIEVE (Ch8)\nchunks → vectors → top-k\n+ TF-IDF baseline" fillcolor="#EEF2FB" color="#1d3aa8"];
+ gen   [label="GENERATE (Ch9)\nversioned prompt → schema →\nvalidate → bounded retry" fillcolor="#EEF2FB" color="#1d3aa8"];
+ rag   [label="RAG MVP (Week 8)\nretrieved, cited context →\ngrounded draft reply" fillcolor="#F1F5F9" color="#94a3b8" style="rounded,filled,dashed"];
+ ui    [label="Agent UI, monitoring,\ndeployment" fillcolor="#F1F5F9" color="#94a3b8" style="rounded,filled,dashed"];
+ frame->data->base; data->text->ret->rag; gen->rag; rag->ui; base->ret [style=dotted label="relevance\nfeatures"];
+ subgraph cluster_l { label="Legend"; fontname="Inter"; fontsize=9; color="#cbd5e1"; style=rounded;
+   l1 [label="implemented on my\nproject data" fillcolor="#E8F5E9" color="#2e7d32" fontsize=8.5];
+   l2 [label="demonstrated in a\nnotebook (synthetic/mock)" fillcolor="#EEF2FB" color="#1d3aa8" fontsize=8.5];
+   l3 [label="future work" fillcolor="#F1F5F9" color="#94a3b8" style="rounded,filled,dashed" fontsize=8.5]; l1->l2->l3 [style=invis]; }
+}

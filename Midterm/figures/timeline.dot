@@ -1,0 +1,4 @@
+digraph G { rankdir=TB; nodesep=0.2; ranksep=0.22; node [shape=box style="rounded,filled" fillcolor="#EEF2FB" color="#1d3aa8" fontname="Inter" fontsize=10]; edge [color="#475569" fontname="Inter" fontsize=8.5];
+ a [label="Computation &\nsymbolic AI\n(rules, logic)"]; b [label="Perceptron\n(1958)\nlinear boundary"]; c [label="MLP +\nbackprop\n(1986)"]; d [label="RNN / LSTM\nsequences"]; e [label="Attention\n(2014–15)"]; f [label="Transformer\n(2017)"]; g [label="Foundation models\n→ RAG, agents"];
+ a->b [label="hand rules\ndon't scale"]; b->c [label="XOR: not\nlinearly separable"]; c->d [label="no memory\nof order"]; d->e [label="vanishing gradients;\nfixed-vector bottleneck"]; e->f [label="recurrence is\nslow / sequential"]; f->g [label="scale + pretraining"];
+}
