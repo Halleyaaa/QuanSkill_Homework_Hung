@@ -1,0 +1,881 @@
+{
+  "synthetic": true,
+  "abstain_threshold_config": 0.2,
+  "dev_best_tau": 0.21,
+  "dev_at_config": {
+    "tau": 0.2,
+    "accuracy": 0.8888888888888888,
+    "in_scope_correct_answer_rate": 0.8333333333333334,
+    "in_scope_abstain_rate": 0.16666666666666666,
+    "in_scope_wrong_article_rate": 0.0,
+    "out_of_scope_abstain_rate": 1.0,
+    "n": 18
+  },
+  "test_at_config": {
+    "tau": 0.2,
+    "accuracy": 0.8333333333333334,
+    "in_scope_correct_answer_rate": 0.75,
+    "in_scope_abstain_rate": 0.25,
+    "in_scope_wrong_article_rate": 0.0,
+    "out_of_scope_abstain_rate": 1.0,
+    "n": 18
+  },
+  "test_rows": [
+    {
+      "q": "When will an e-wallet refund arrive?",
+      "kind": "in",
+      "gold": "KB-002",
+      "status": "answer",
+      "top_article": "KB-002",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "The parcel arrived broken, what should the customer do?",
+      "kind": "in",
+      "gold": "KB-001",
+      "status": "abstain",
+      "top_article": null,
+      "ok": false,
+      "wrong_answer": false
+    },
+    {
+      "q": "How much is shipping for a 200,000 VND order?",
+      "kind": "in",
+      "gold": "KB-008",
+      "status": "answer",
+      "top_article": "KB-008",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "Order placed at 6 pm, when is it processed?",
+      "kind": "in",
+      "gold": "KB-003",
+      "status": "abstain",
+      "top_article": null,
+      "ok": false,
+      "wrong_answer": false
+    },
+    {
+      "q": "Customer lost the gift card code",
+      "kind": "in",
+      "gold": "KB-010",
+      "status": "answer",
+      "top_article": "KB-010",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "Is there a fee to cancel an order?",
+      "kind": "in",
+      "gold": "KB-005",
+      "status": "answer",
+      "top_article": "KB-005",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "What do we need to verify before changing the account email?",
+      "kind": "in",
+      "gold": "KB-006",
+      "status": "answer",
+      "top_article": "KB-006",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "Temporary authorisation on statement after failed payment",
+      "kind": "in",
+      "gold": "KB-007",
+      "status": "answer",
+      "top_article": "KB-007",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "Are returns free?",
+      "kind": "in",
+      "gold": "KB-001",
+      "status": "answer",
+      "top_article": "KB-001",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "How long does the repair centre take to reply?",
+      "kind": "in",
+      "gold": "KB-004",
+      "status": "answer",
+      "top_article": "KB-004",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "Refund approved two weeks ago but not received",
+      "kind": "in",
+      "gold": "KB-002",
+      "status": "answer",
+      "top_article": "KB-002",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "Money taken twice from my bank account",
+      "kind": "in",
+      "gold": "KB-007",
+      "status": "abstain",
+      "top_article": null,
+      "ok": false,
+      "wrong_answer": false
+    },
+    {
+      "q": "Who won the football match last night?",
+      "kind": "out",
+      "status": "abstain",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "Translate hello into French",
+      "kind": "out",
+      "status": "abstain",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "Can you book a flight to Da Nang?",
+      "kind": "out",
+      "status": "abstain",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "What is the meaning of life?",
+      "kind": "out",
+      "status": "abstain",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "Give me a discount code",
+      "kind": "out",
+      "status": "abstain",
+      "ok": true,
+      "wrong_answer": false
+    },
+    {
+      "q": "How do I fix my car engine?",
+      "kind": "out",
+      "status": "abstain",
+      "ok": true,
+      "wrong_answer": false
+    }
+  ],
+  "continuity": {
+    "followups": {
+      "stateless": {
+        "continuity": 0.0,
+        "first_turn_correct": 0.75,
+        "cases": [
+          {
+            "first": "How long does a card refund take?",
+            "first_turn_article": "KB-002",
+            "first_turn_ok": true,
+            "followup": "What about e-wallet?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "What about e-wallet?",
+            "ok": false
+          },
+          {
+            "first": "How long is the warranty for electronics?",
+            "first_turn_article": "KB-004",
+            "first_turn_ok": true,
+            "followup": "Does it cover water damage?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "Does it cover water damage?",
+            "ok": false
+          },
+          {
+            "first": "Is express delivery free?",
+            "first_turn_article": "KB-008",
+            "first_turn_ok": true,
+            "followup": "And for standard delivery?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "And for standard delivery?",
+            "ok": false
+          },
+          {
+            "first": "How does the return process start?",
+            "first_turn_article": null,
+            "first_turn_ok": false,
+            "followup": "How long does that take at the warehouse?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "How long does that take at the warehouse?",
+            "ok": false
+          },
+          {
+            "first": "How does a customer reset the password?",
+            "first_turn_article": "KB-006",
+            "first_turn_ok": true,
+            "followup": "How long is it valid?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "How long is it valid?",
+            "ok": false
+          },
+          {
+            "first": "Can the customer cancel the order?",
+            "first_turn_article": "KB-005",
+            "first_turn_ok": true,
+            "followup": "What if it is already packing?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "What if it is already packing?",
+            "ok": false
+          },
+          {
+            "first": "How long does standard delivery take?",
+            "first_turn_article": "KB-008",
+            "first_turn_ok": false,
+            "followup": "What about express?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "What about express?",
+            "ok": false
+          },
+          {
+            "first": "How long are gift cards valid?",
+            "first_turn_article": "KB-010",
+            "first_turn_ok": true,
+            "followup": "Can they return it?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "Can they return it?",
+            "ok": false
+          }
+        ]
+      },
+      "history_v1_title": {
+        "continuity": 0.625,
+        "first_turn_correct": 0.75,
+        "cases": [
+          {
+            "first": "How long does a card refund take?",
+            "first_turn_article": "KB-002",
+            "first_turn_ok": true,
+            "followup": "What about e-wallet?",
+            "status": "answer",
+            "top_article": "KB-002",
+            "retrieval_question": "What about e-wallet? Refund timeline",
+            "ok": true
+          },
+          {
+            "first": "How long is the warranty for electronics?",
+            "first_turn_article": "KB-004",
+            "first_turn_ok": true,
+            "followup": "Does it cover water damage?",
+            "status": "answer",
+            "top_article": "KB-004",
+            "retrieval_question": "Does it cover water damage? Warranty claims",
+            "ok": true
+          },
+          {
+            "first": "Is express delivery free?",
+            "first_turn_article": "KB-008",
+            "first_turn_ok": true,
+            "followup": "And for standard delivery?",
+            "status": "answer",
+            "top_article": "KB-008",
+            "retrieval_question": "And for standard delivery? Shipping fees",
+            "ok": true
+          },
+          {
+            "first": "How does the return process start?",
+            "first_turn_article": null,
+            "first_turn_ok": false,
+            "followup": "How long does that take at the warehouse?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "How long does that take at the warehouse?",
+            "ok": false
+          },
+          {
+            "first": "How does a customer reset the password?",
+            "first_turn_article": "KB-006",
+            "first_turn_ok": true,
+            "followup": "How long is it valid?",
+            "status": "answer",
+            "top_article": "KB-006",
+            "retrieval_question": "How long is it valid? Account access and password reset",
+            "ok": true
+          },
+          {
+            "first": "Can the customer cancel the order?",
+            "first_turn_article": "KB-005",
+            "first_turn_ok": true,
+            "followup": "What if it is already packing?",
+            "status": "answer",
+            "top_article": "KB-005",
+            "retrieval_question": "What if it is already packing? Change or cancel an order",
+            "ok": true
+          },
+          {
+            "first": "How long does standard delivery take?",
+            "first_turn_article": "KB-008",
+            "first_turn_ok": false,
+            "followup": "What about express?",
+            "status": "answer",
+            "top_article": "KB-008",
+            "retrieval_question": "What about express? Shipping fees",
+            "ok": false
+          },
+          {
+            "first": "How long are gift cards valid?",
+            "first_turn_article": "KB-010",
+            "first_turn_ok": true,
+            "followup": "Can they return it?",
+            "status": "answer",
+            "top_article": "KB-010",
+            "retrieval_question": "Can they return it? Gift cards",
+            "ok": false
+          }
+        ]
+      },
+      "history_v2_question_title": {
+        "continuity": 0.625,
+        "first_turn_correct": 0.75,
+        "cases": [
+          {
+            "first": "How long does a card refund take?",
+            "first_turn_article": "KB-002",
+            "first_turn_ok": true,
+            "followup": "What about e-wallet?",
+            "status": "answer",
+            "top_article": "KB-002",
+            "retrieval_question": "What about e-wallet? How long does a card refund take? Refund timeline",
+            "ok": true
+          },
+          {
+            "first": "How long is the warranty for electronics?",
+            "first_turn_article": "KB-004",
+            "first_turn_ok": true,
+            "followup": "Does it cover water damage?",
+            "status": "answer",
+            "top_article": "KB-004",
+            "retrieval_question": "Does it cover water damage? How long is the warranty for electronics? Warranty claims",
+            "ok": true
+          },
+          {
+            "first": "Is express delivery free?",
+            "first_turn_article": "KB-008",
+            "first_turn_ok": true,
+            "followup": "And for standard delivery?",
+            "status": "answer",
+            "top_article": "KB-008",
+            "retrieval_question": "And for standard delivery? Is express delivery free? Shipping fees",
+            "ok": true
+          },
+          {
+            "first": "How does the return process start?",
+            "first_turn_article": null,
+            "first_turn_ok": false,
+            "followup": "How long does that take at the warehouse?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "How long does that take at the warehouse?",
+            "ok": false
+          },
+          {
+            "first": "How does a customer reset the password?",
+            "first_turn_article": "KB-006",
+            "first_turn_ok": true,
+            "followup": "How long is it valid?",
+            "status": "answer",
+            "top_article": "KB-006",
+            "retrieval_question": "How long is it valid? How does a customer reset the password? Account access and password reset",
+            "ok": true
+          },
+          {
+            "first": "Can the customer cancel the order?",
+            "first_turn_article": "KB-005",
+            "first_turn_ok": true,
+            "followup": "What if it is already packing?",
+            "status": "answer",
+            "top_article": "KB-005",
+            "retrieval_question": "What if it is already packing? Can the customer cancel the order? Change or cancel an order",
+            "ok": true
+          },
+          {
+            "first": "How long does standard delivery take?",
+            "first_turn_article": "KB-008",
+            "first_turn_ok": false,
+            "followup": "What about express?",
+            "status": "answer",
+            "top_article": "KB-008",
+            "retrieval_question": "What about express? How long does standard delivery take? Shipping fees",
+            "ok": false
+          },
+          {
+            "first": "How long are gift cards valid?",
+            "first_turn_article": "KB-010",
+            "first_turn_ok": true,
+            "followup": "Can they return it?",
+            "status": "answer",
+            "top_article": "KB-010",
+            "retrieval_question": "Can they return it? How long are gift cards valid? Gift cards",
+            "ok": false
+          }
+        ]
+      }
+    },
+    "followups_holdout": {
+      "stateless": {
+        "continuity": 0.0,
+        "first_turn_correct": 1.0,
+        "cases": [
+          {
+            "first": "What is the standard shipping fee?",
+            "first_turn_article": "KB-008",
+            "first_turn_ok": true,
+            "followup": "And is it refunded if the item was wrong?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "And is it refunded if the item was wrong?",
+            "ok": false
+          },
+          {
+            "first": "What happens if a payment fails?",
+            "first_turn_article": "KB-007",
+            "first_turn_ok": true,
+            "followup": "How long until that hold is released?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "How long until that hold is released?",
+            "ok": false
+          },
+          {
+            "first": "What does the electronics warranty cover?",
+            "first_turn_article": "KB-004",
+            "first_turn_ok": true,
+            "followup": "How does the customer make a claim for it?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "How does the customer make a claim for it?",
+            "ok": false
+          },
+          {
+            "first": "How long do card refunds take?",
+            "first_turn_article": "KB-002",
+            "first_turn_ok": true,
+            "followup": "What if it has not arrived after 10 business days?",
+            "status": "abstain",
+            "top_article": null,
+            "retrieval_question": "What if it has not arrived after 10 business days?",
+            "ok": false
+          }
+        ]
+      },
+      "history_v1_title": {
+        "continuity": 1.0,
+        "first_turn_correct": 1.0,
+        "cases": [
+          {
+            "first": "What is the standard shipping fee?",
+            "first_turn_article": "KB-008",
+            "first_turn_ok": true,
+            "followup": "And is it refunded if the item was wrong?",
+            "status": "answer",
+            "top_article": "KB-008",
+            "retrieval_question": "And is it refunded if the item was wrong? Shipping fees",
+            "ok": true
+          },
+          {
+            "first": "What happens if a payment fails?",
+            "first_turn_article": "KB-007",
+            "first_turn_ok": true,
+            "followup": "How long until that hold is released?",
+            "status": "answer",
+            "top_article": "KB-007",
+            "retrieval_question": "How long until that hold is released? Payment failures and double charges",
+            "ok": true
+          },
+          {
+            "first": "What does the electronics warranty cover?",
+            "first_turn_article": "KB-004",
+            "first_turn_ok": true,
+            "followup": "How does the customer make a claim for it?",
+            "status": "answer",
+            "top_article": "KB-004",
+            "retrieval_question": "How does the customer make a claim for it? Warranty claims",
+            "ok": true
+          },
+          {
+            "first": "How long do card refunds take?",
+            "first_turn_article": "KB-002",
+            "first_turn_ok": true,
+            "followup": "What if it has not arrived after 10 business days?",
+            "status": "answer",
+            "top_article": "KB-002",
+            "retrieval_question": "What if it has not arrived after 10 business days? Refund timeline",
+            "ok": true
+          }
+        ]
+      },
+      "history_v2_question_title": {
+        "continuity": 0.75,
+        "first_turn_correct": 1.0,
+        "cases": [
+          {
+            "first": "What is the standard shipping fee?",
+            "first_turn_article": "KB-008",
+            "first_turn_ok": true,
+            "followup": "And is it refunded if the item was wrong?",
+            "status": "answer",
+            "top_article": "KB-008",
+            "retrieval_question": "And is it refunded if the item was wrong? What is the standard shipping fee? Shipping fees",
+            "ok": true
+          },
+          {
+            "first": "What happens if a payment fails?",
+            "first_turn_article": "KB-007",
+            "first_turn_ok": true,
+            "followup": "How long until that hold is released?",
+            "status": "answer",
+            "top_article": "KB-007",
+            "retrieval_question": "How long until that hold is released? What happens if a payment fails? Payment failures and double charges",
+            "ok": true
+          },
+          {
+            "first": "What does the electronics warranty cover?",
+            "first_turn_article": "KB-004",
+            "first_turn_ok": true,
+            "followup": "How does the customer make a claim for it?",
+            "status": "answer",
+            "top_article": "KB-004",
+            "retrieval_question": "How does the customer make a claim for it? What does the electronics warranty cover? Warranty claims",
+            "ok": false
+          },
+          {
+            "first": "How long do card refunds take?",
+            "first_turn_article": "KB-002",
+            "first_turn_ok": true,
+            "followup": "What if it has not arrived after 10 business days?",
+            "status": "answer",
+            "top_article": "KB-002",
+            "retrieval_question": "What if it has not arrived after 10 business days? How long do card refunds take? Refund timeline",
+            "ok": true
+          }
+        ]
+      }
+    }
+  },
+  "personalisation": {
+    "owner_memory_on": {
+      "bullet_format_rate": 1.0,
+      "pref_in_candidates": 9,
+      "answered": 9
+    },
+    "owner_memory_off": {
+      "bullet_format_rate": 0.0,
+      "pref_in_candidates": 0,
+      "answered": 9
+    },
+    "other_agent_memory_on": {
+      "bullet_format_rate": 0.0,
+      "pref_in_candidates": 0,
+      "answered": 9
+    }
+  },
+  "latency": {
+    "mean_ms": 0.386,
+    "p95_ms": 0.475,
+    "n": 60,
+    "note": "service time after validation on 2-core CPU; excludes Streamlit rendering"
+  },
+  "dev_sweep": [
+    {
+      "tau": 0.05,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.08333333333333333,
+      "in_scope_wrong_article_rate": 0.08333333333333333,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.06,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.08333333333333333,
+      "in_scope_wrong_article_rate": 0.08333333333333333,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.07,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.08333333333333333,
+      "in_scope_wrong_article_rate": 0.08333333333333333,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.08,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.08333333333333333,
+      "in_scope_wrong_article_rate": 0.08333333333333333,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.09,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.08333333333333333,
+      "in_scope_wrong_article_rate": 0.08333333333333333,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.1,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.08333333333333333,
+      "in_scope_wrong_article_rate": 0.08333333333333333,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.11,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.08333333333333333,
+      "in_scope_wrong_article_rate": 0.08333333333333333,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.12,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.08333333333333333,
+      "in_scope_wrong_article_rate": 0.08333333333333333,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.13,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.16666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.14,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.16666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 0.6666666666666666,
+      "n": 18
+    },
+    {
+      "tau": 0.15,
+      "accuracy": 0.8333333333333334,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.16666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 0.8333333333333334,
+      "n": 18
+    },
+    {
+      "tau": 0.16,
+      "accuracy": 0.8333333333333334,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.16666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 0.8333333333333334,
+      "n": 18
+    },
+    {
+      "tau": 0.17,
+      "accuracy": 0.8333333333333334,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.16666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 0.8333333333333334,
+      "n": 18
+    },
+    {
+      "tau": 0.18,
+      "accuracy": 0.8888888888888888,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.16666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.19,
+      "accuracy": 0.8888888888888888,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.16666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.2,
+      "accuracy": 0.8888888888888888,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.16666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.21,
+      "accuracy": 0.8888888888888888,
+      "in_scope_correct_answer_rate": 0.8333333333333334,
+      "in_scope_abstain_rate": 0.16666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.22,
+      "accuracy": 0.8333333333333334,
+      "in_scope_correct_answer_rate": 0.75,
+      "in_scope_abstain_rate": 0.25,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.23,
+      "accuracy": 0.8333333333333334,
+      "in_scope_correct_answer_rate": 0.75,
+      "in_scope_abstain_rate": 0.25,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.24,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.6666666666666666,
+      "in_scope_abstain_rate": 0.3333333333333333,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.25,
+      "accuracy": 0.7777777777777778,
+      "in_scope_correct_answer_rate": 0.6666666666666666,
+      "in_scope_abstain_rate": 0.3333333333333333,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.26,
+      "accuracy": 0.7222222222222222,
+      "in_scope_correct_answer_rate": 0.5833333333333334,
+      "in_scope_abstain_rate": 0.4166666666666667,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.27,
+      "accuracy": 0.7222222222222222,
+      "in_scope_correct_answer_rate": 0.5833333333333334,
+      "in_scope_abstain_rate": 0.4166666666666667,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.28,
+      "accuracy": 0.7222222222222222,
+      "in_scope_correct_answer_rate": 0.5833333333333334,
+      "in_scope_abstain_rate": 0.4166666666666667,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.29,
+      "accuracy": 0.7222222222222222,
+      "in_scope_correct_answer_rate": 0.5833333333333334,
+      "in_scope_abstain_rate": 0.4166666666666667,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.3,
+      "accuracy": 0.6666666666666666,
+      "in_scope_correct_answer_rate": 0.5,
+      "in_scope_abstain_rate": 0.5,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.31,
+      "accuracy": 0.6111111111111112,
+      "in_scope_correct_answer_rate": 0.4166666666666667,
+      "in_scope_abstain_rate": 0.5833333333333334,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.32,
+      "accuracy": 0.6111111111111112,
+      "in_scope_correct_answer_rate": 0.4166666666666667,
+      "in_scope_abstain_rate": 0.5833333333333334,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.33,
+      "accuracy": 0.5555555555555556,
+      "in_scope_correct_answer_rate": 0.3333333333333333,
+      "in_scope_abstain_rate": 0.6666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.34,
+      "accuracy": 0.5555555555555556,
+      "in_scope_correct_answer_rate": 0.3333333333333333,
+      "in_scope_abstain_rate": 0.6666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    },
+    {
+      "tau": 0.35,
+      "accuracy": 0.5555555555555556,
+      "in_scope_correct_answer_rate": 0.3333333333333333,
+      "in_scope_abstain_rate": 0.6666666666666666,
+      "in_scope_wrong_article_rate": 0.0,
+      "out_of_scope_abstain_rate": 1.0,
+      "n": 18
+    }
+  ]
+}

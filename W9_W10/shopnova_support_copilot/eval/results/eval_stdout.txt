@@ -1,0 +1,37 @@
+{
+ "abstain_threshold_config": 0.2,
+ "dev_best_tau": 0.21,
+ "dev_at_config": {
+  "tau": 0.2,
+  "accuracy": 0.8888888888888888,
+  "in_scope_correct_answer_rate": 0.8333333333333334,
+  "in_scope_abstain_rate": 0.16666666666666666,
+  "in_scope_wrong_article_rate": 0.0,
+  "out_of_scope_abstain_rate": 1.0,
+  "n": 18
+ },
+ "test_at_config": {
+  "tau": 0.2,
+  "accuracy": 0.8333333333333334,
+  "in_scope_correct_answer_rate": 0.75,
+  "in_scope_abstain_rate": 0.25,
+  "in_scope_wrong_article_rate": 0.0,
+  "out_of_scope_abstain_rate": 1.0,
+  "n": 18
+ },
+ "latency": {
+  "mean_ms": 0.386,
+  "p95_ms": 0.475,
+  "n": 60,
+  "note": "service time after validation on 2-core CPU; excludes Streamlit rendering"
+ }
+}
+{'followups': {'stateless': (0.0, 0.75), 'history_v1_title': (0.625, 0.75), 'history_v2_question_title': (0.625, 0.75)}, 'followups_holdout': {'stateless': (0.0, 1.0), 'history_v1_title': (1.0, 1.0), 'history_v2_question_title': (0.75, 1.0)}}
+{'owner_memory_on': {'bullet_format_rate': 1.0, 'pref_in_candidates': 9, 'answered': 9}, 'owner_memory_off': {'bullet_format_rate': 0.0, 'pref_in_candidates': 0, 'answered': 9}, 'other_agent_memory_on': {'bullet_format_rate': 0.0, 'pref_in_candidates': 0, 'answered': 9}}
+TEST MISS: {'q': 'The parcel arrived broken, what should the customer do?', 'kind': 'in', 'gold': 'KB-001', 'status': 'abstain', 'top_article': None, 'ok': False, 'wrong_answer': False}
+TEST MISS: {'q': 'Order placed at 6 pm, when is it processed?', 'kind': 'in', 'gold': 'KB-003', 'status': 'abstain', 'top_article': None, 'ok': False, 'wrong_answer': False}
+TEST MISS: {'q': 'Money taken twice from my bank account', 'kind': 'in', 'gold': 'KB-007', 'status': 'abstain', 'top_article': None, 'ok': False, 'wrong_answer': False}
+CONT MISS v2 followups {'first': 'How does the return process start?', 'first_turn_article': None, 'first_turn_ok': False, 'followup': 'How long does that take at the warehouse?', 'status': 'abstain', 'top_article': None, 'retrieval_question': 'How long does that take at the warehouse?', 'ok': False}
+CONT MISS v2 followups {'first': 'How long does standard delivery take?', 'first_turn_article': 'KB-008', 'first_turn_ok': False, 'followup': 'What about express?', 'status': 'answer', 'top_article': 'KB-008', 'retrieval_question': 'What about express? How long does standard delivery take? Shipping fees', 'ok': False}
+CONT MISS v2 followups {'first': 'How long are gift cards valid?', 'first_turn_article': 'KB-010', 'first_turn_ok': True, 'followup': 'Can they return it?', 'status': 'answer', 'top_article': 'KB-010', 'retrieval_question': 'Can they return it? How long are gift cards valid? Gift cards', 'ok': False}
+CONT MISS v2 followups_holdout {'first': 'What does the electronics warranty cover?', 'first_turn_article': 'KB-004', 'first_turn_ok': True, 'followup': 'How does the customer make a claim for it?', 'status': 'answer', 'top_article': 'KB-004', 'retrieval_question': 'How does the customer make a claim for it? What does the electronics warranty cover? Warranty claims', 'ok': False}

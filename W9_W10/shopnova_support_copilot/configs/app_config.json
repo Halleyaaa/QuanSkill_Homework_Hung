@@ -1,0 +1,10 @@
+{
+  "kb_path": "data/knowledge_articles.jsonl",
+  "memory_path": "data/memory/memory_store.json",
+  "abstain_threshold": 0.20,
+  "max_chunks": 2,
+  "max_sentences_per_chunk": 2,
+  "agents": {"agent_hung": "Hung (Tier-1)", "agent_mai": "Mai (Tier-1)"},
+  "tickets": {"TCK-1042": "Login problem after email change", "TCK-1043": "Refund not received", "TCK-1044": "Late delivery"},
+  "_note": "abstain_threshold is chosen on eval/dev_questions.json only; see eval/results/eval_results.json"
+}

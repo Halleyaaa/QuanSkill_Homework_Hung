@@ -1,0 +1,16 @@
+digraph G {
+  rankdir=LR; nodesep=0.35; ranksep=0.45; bgcolor="white";
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#1F2A44", fillcolor="#EEF2F8", margin="0.15,0.08"];
+  edge [color="#E07A00", penwidth=1.4, fontname="Helvetica", fontsize=9, fontcolor="#5B6472"];
+  ui [label="Presentation\napp.py (Streamlit)\nform · chat · sources · trace\nmemory inspector · save form", fillcolor="#E8F0FA"];
+  svc [label="Application service\nservice.py\nvalidate → contextualise →\nread memory → call → map\nanswer / abstain / invalid / error", fillcolor="#FDF1E3"];
+  conv [label="Conversation (Ch12)\nconversation.py\nbounded history · follow-up\nrewrite · older-turn summary"];
+  mem [label="Scoped memory (Ch12)\nmemory.py + JSON store\nagent / ticket scopes · write policy\nexpiry · relevance+recency+importance"];
+  rag [label="Intelligence (Week 8 stand-in)\nkb_backend.py\nTF-IDF over approved KB paragraphs\nextractive answer · abstain τ = 0.20", fillcolor="#E6F4F1"];
+  kb [label="W2 output\nknowledge_articles.jsonl\n9 approved articles · 20 paragraphs", shape=cylinder, fillcolor="#FFFFFF"];
+  fac [label="factory.py\nbuild once per artifact\nversion (st.cache_resource)", fillcolor="#FFFFFF", fontsize=10];
+  ui -> svc [label="question, scope,\nagent, ticket"];
+  svc -> conv; svc -> mem [label="read (scope first)"]; ui -> mem [label="explicit save /\ndelete", style=dashed];
+  svc -> rag [label="RAGRequest"]; rag -> kb [dir=back, style=dashed, color="#8A94A6"];
+  fac -> svc [style=dotted, color="#8A94A6", arrowhead=none];
+}

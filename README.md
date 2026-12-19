@@ -11,6 +11,8 @@
 | W5 | Ch7 – NLP | *HW files not yet submitted* | see `Midterm/evidence/ch7_text_pipeline_midterm.ipynb` |
 | [`W6/`](W6/) | Ch8 – Embeddings & semantic search | Notebook (Colab) + findings report + index | MiniLM MRR 1.000 vs TF-IDF 0.833 (q01–q10) |
 | [`W7/`](W7/) | Ch9 – Controlled generation (HW02) | Notebook + answer PDF + prompts | mock adapter; validity 0.833 → 1.0 |
+| W8 | Ch10 – RAG | *not yet submitted* | — |
+| [`W9_W10/`](W9_W10/) | Ch11 – AI application · Ch12 – Memory | Streamlit copilot + demo video + report | test: 9/12 correct, 0 wrong-article, 6/6 out-of-scope abstained |
 | [`Midterm/`](Midterm/) | Ch1–9 | Report, slides, evidence | — |
 
 Each folder has its own README. No API keys, credentials or real personal data are stored in this repository.
