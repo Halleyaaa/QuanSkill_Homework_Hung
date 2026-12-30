@@ -29,7 +29,7 @@ CAPTION_JS = """(t) => {
   if (!el) {
     el = document.createElement('div'); el.id = 'demo-caption';
     Object.assign(el.style, {position:'fixed', top:'12px', pointerEvents:'none', left:'316px', right:'16px', zIndex: 999999,
-      background:'rgba(15,118,110,0.96)', color:'#fff', font:'600 17px/1.35 system-ui, sans-serif',
+      background:'rgba(62,80,52,0.97)', color:'#fff', font:'600 17px/1.35 system-ui, sans-serif',
       padding:'10px 16px', borderRadius:'10px', boxShadow:'0 4px 14px rgba(0,0,0,.25)'});
     document.body.appendChild(el);
     const room = document.createElement('style');      // keeps the page content below the caption
@@ -105,6 +105,13 @@ def script(page, database):
     sign_in()
     cap("The menu has four pages: Question, Answer, Chatbot and Notes", "New users get a short guide and four examples")
     wait(4000); shot("00_start")
+    switch = page.get_by_role("switch", name="Dark mode")
+    cap("The sun and moon switch changes the page between light and dark")
+    wait(1200)
+    switch.click()
+    wait(4200); shot("12_dark")
+    switch.click()
+    wait(3200)
 
     cap("1 · Normal case: the agent asks about a return", "No facts yet, so the app must not guess")
     question(RETURN)
@@ -137,6 +144,16 @@ def script(page, database):
     wait(6500); shot("03_decision")
 
     another()
+    cap("2 · Unclear date: the customer says 'over 30 days ago'")
+    question("Customer wants to return an unused regular sweater received over 30 days ago")
+    ask()
+    show("Need more information")
+    show("Customer wants to return an unused")            # the heading has two lines
+    cap("2 · The app does not guess the number: it asks for the exact days", "The other facts were read from the sentence")
+    wait(5000); shot("13_unclear_date")
+
+    page.get_by_role("button", name="Add the missing details").click()
+    ready()
     cap("3 · Not covered by any policy")
     question("Can the customer pay in monthly instalments?")
     ask()
