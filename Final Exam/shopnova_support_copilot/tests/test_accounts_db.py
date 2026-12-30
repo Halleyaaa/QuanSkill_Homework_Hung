@@ -8,6 +8,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from streamlit.testing.v1 import AppTest
 
 from copilot import accounts as acc
 from copilot.accounts import AccountError, Accounts
@@ -180,20 +181,20 @@ def _submit(at, label, **values):
 
 def test_app_is_closed_without_sign_in():
     at = _page(user=None)
-    assert at.subheader[0].value == "Sign in" and not at.text_area and not at.selectbox
+    assert at.header[0].value == "Sign in" and not at.text_area and not at.selectbox
 
 
 def test_register_then_sign_out_then_sign_in():
     at = _page(user=None)
     at.button(key="to_register").click().run()
     _submit(at, "Create account", full_name="Lan", username="lan", email="lan@example.com", new_password=PW, repeat=PW)
-    assert at.subheader[0].value == "Save your recovery code" and at.button(key="code_continue").disabled and not at.text_area
+    assert at.header[0].value == "Save your recovery code" and at.button(key="code_continue").disabled and not at.text_area
     at.checkbox(key="code_saved").check().run()
     at.button(key="code_continue").click().run()
     assert at.text_area(key="question_box") is not None and at.sidebar.text[0].value == "Lan"
     at.button(key="ex_30").click().run()
     at.button(key="sign_out").click().run()
-    assert "details" not in at.session_state and at.subheader[0].value == "Sign in"
+    assert "details" not in at.session_state and at.header[0].value == "Sign in"
     _submit(at, "Sign in", login="lan", password="wrong password")
     assert at.error[0].value == "Wrong username or password."
     _submit(at, "Sign in", login="lan", password=PW)
@@ -205,7 +206,7 @@ def test_forgot_password_page_in_vietnamese(database):
     at = _page("vi", user=None)
     at.button(key="to_forgot").click().run()
     _submit(at, "Đặt mật khẩu mới", login="lan.tran", code=code, new_password="another secret", repeat="another secret")
-    assert at.subheader[0].value == "Lưu mã khôi phục" and at.code[0].value != code
+    assert at.header[0].value == "Lưu mã khôi phục" and at.code[0].value != code
 
 
 def test_page_warns_when_a_policy_was_edited_in_the_database(database):
@@ -217,3 +218,9 @@ def test_missing_database_gives_a_clear_message(tmp_path, monkeypatch):
     monkeypatch.setenv("SHOPNOVA_DB_CONFIG", str(tmp_path / "missing.json"))
     at = _page(user=None)
     assert not at.exception and "currently unavailable" in at.error[0].value and not at.text_input
+
+
+def test_empty_sign_in_asks_for_the_fields():
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    next(b for b in at.button if b.label == "Sign in").click().run()
+    assert at.error[0].value == "Please fill in every field."

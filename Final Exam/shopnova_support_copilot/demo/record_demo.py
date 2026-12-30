@@ -78,7 +78,7 @@ def script(page, database):
         wait(1200)
 
     def menu(name):
-        page.get_by_test_id("stTopNavLinkContainer").filter(has_text=name).first.click()
+        page.get_by_test_id("stSidebarNavLink").filter(has_text=name).first.click()
         wait(900)
 
     def sign_in():
@@ -152,6 +152,7 @@ def script(page, database):
     wait(7000); shot("05_failure")
 
     page.get_by_role("button", name="Clear this ticket's questions").click()
+    page.get_by_role("button", name="Yes, delete").click()
     wait(900)
     cap("5 · The globe menu changes the page to Vietnamese")
     page.get_by_test_id("stPopover").get_by_role("button").click()

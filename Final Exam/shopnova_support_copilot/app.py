@@ -47,10 +47,32 @@ for name, value in st.session_state.get("kept_choices", {}).items():
 if "ui_lang" not in st.session_state:
     st.session_state.ui_lang = st.query_params.get("lang") if st.query_params.get("lang") in LANGUAGES else "en"
 t = Display(st.session_state.ui_lang)
-# Streamlit shows notifications at the top right; this app shows them at the bottom right.
-st.html("<style>[data-testid='stToastContainer']{top:auto !important;bottom:1.5rem !important;right:1.5rem !important;}"
-        # above the chat box, so the notification does not cover its send button
-        "body:has([data-testid='stChatInput']) [data-testid='stToastContainer']{bottom:8rem !important;}</style>")
+STYLE = """
+/* notifications at the bottom right, above the chat box so they do not cover its send button */
+[data-testid='stToastContainer']{top:auto !important;bottom:1.5rem !important;right:1.5rem !important;}
+body:has([data-testid='stChatInput']) [data-testid='stToastContainer']{bottom:8rem !important;}
+@media (max-width:640px){[data-testid='stToastContainer']{right:0 !important;}[data-testid='stToast']{max-width:calc(100vw - 2rem);}}
+/* easy to click and tap: 44 px for controls, 24 px for the small help icons */
+[data-testid='stSidebarNavLink'],[data-testid='stMain'] button[data-testid^='stBaseButton'],[data-testid='stSidebar'] [data-testid^='stBaseButton-sec'],
+[data-testid='stPopoverButton'],[data-testid='stExpander'] summary{min-height:44px;}
+[data-testid='stTooltipIcon'] button:not([data-testid='stPopoverButton']),[data-testid='stTooltipHoverTarget']:has(>svg){min-width:24px;min-height:24px;justify-content:center;}
+[data-testid='stTextInput'] button,[data-testid='stToast'] button{min-width:24px;min-height:24px;}
+/* less empty space above the title */
+[data-testid='stMainBlockContainer']{padding-top:3.5rem;}
+/* a result such as "Not met" stays on one line; ready-made questions read as a list */
+[data-testid='stTable'] :is(td,th):last-child,[data-testid='stTable'] :is(td,th):last-child *{white-space:nowrap;}
+[class*='st-key-ready_'] button,[class*='st-key-ready_'] button *{justify-content:flex-start;text-align:left;}
+/* small grey text dark enough to read: at least 4.5:1 */
+[data-testid='stCaptionContainer']{color:inherit;opacity:.75;}
+/* a long ticket title ends with "…" instead of a cut letter */
+[data-testid='stSelectbox'] input{text-overflow:ellipsis;}
+/* deleting is red, so it does not look like the normal main button */
+:is([class*='st-key-del_'],.st-key-clear_conv) button{background:#B42318;border-color:#B42318;}
+:is([class*='st-key-del_'],.st-key-clear_conv) button:hover{background:#912018;border-color:#912018;}
+"""
+st.html(f"<style>{STYLE}</style>")
+# Screen readers and browser translation need the real page language.
+st.html(f"<script>document.documentElement.lang = '{st.session_state.ui_lang}'</script>", unsafe_allow_javascript=True)
 
 try:
     CFG = load_config()
@@ -183,6 +205,7 @@ def choice(col, name, hint=None, key=None):
 
 # ------------------------------------------------------------------ pages
 def question_page():
+    st.header(t("page_question"))
     st.markdown(t("intro"))
     with st.expander(t("help_title"), expanded=not turns):
         st.markdown(t("help_steps"))
@@ -218,11 +241,12 @@ def question_page():
 
 def answer_page():
     if latest is None:
+        st.header(t("page_answer"))
         st.info(t("no_answer"))
         if st.button(t("go_ask"), key="go_ask", type="primary"):
             st.switch_page(QUESTION)
         return
-    st.subheader(turns[-2].text)
+    st.header(turns[-2].text)
     show_reply(latest)
     show_evidence(latest)
     show_policy(latest)
@@ -249,6 +273,7 @@ def ask_ready(text: str):
 
 
 def chat_page():
+    st.header(t("page_chat"))
     st.markdown(t("chat_intro"))
     golden, lang = load_golden(), st.session_state.ui_lang
     with st.expander(t("chat_ready"), expanded=not turns):
@@ -293,15 +318,17 @@ def chat_page():
 def notes_page():
     saved_notes = [(scope_type, m) for scope_type, scope_id in (("agent", agent_id), ("ticket", ticket_id))
                    for m in store.list_for_scope(scope_type, scope_id)]
-    st.subheader(t("notes", n=len(saved_notes)))
+    st.header(t("notes", n=len(saved_notes)))
     st.caption(t("notes_help"))
     st.session_state.use_notes = st.toggle(t("use_notes"), value=st.session_state.get("use_notes", True), key="memory_enabled")
     for scope_type, m in saved_notes:
         c1, c2 = st.columns([5, 1])
         c1.markdown(f"{m.text}  \n:gray[{t(NOTE_TYPES[m.memory_type])}, {t('all_my_tickets') if scope_type == 'agent' else ticket_id}]")
-        if c2.button(t("delete"), key=f"del_{m.memory_id}"):
-            store.delete(m.memory_id)
-            st.rerun()
+        with c2.popover(t("delete"), key=f"ask_del_{m.memory_id}"):
+            st.markdown(t("delete_sure"))
+            if st.button(t("delete_yes"), key=f"del_{m.memory_id}", type="primary"):
+                store.delete(m.memory_id)
+                st.rerun()
     with st.form("memory_form", clear_on_submit=True):
         c1, c2 = st.columns(2)
         mtype = c1.selectbox(t("type"), list(NOTE_TYPES), format_func=lambda k: t(NOTE_TYPES[k]), key="mem_type")
@@ -337,18 +364,18 @@ def notes_page():
         getattr(st, kind_msg[0])(kind_msg[1])
 
 
-QUESTION = st.Page(question_page, title=t("page_question"), url_path="question", default=True)
-ANSWER = st.Page(answer_page, title=t("page_answer"), url_path="answer")
-CHAT = st.Page(chat_page, title=t("page_chat"), url_path="chatbot")
-NOTES = st.Page(notes_page, title=t("page_notes"), url_path="notes")
+QUESTION = st.Page(question_page, title=t("page_question"), url_path="question", icon=":material/edit_note:", default=True)
+ANSWER = st.Page(answer_page, title=t("page_answer"), url_path="answer", icon=":material/fact_check:")
+CHAT = st.Page(chat_page, title=t("page_chat"), url_path="chatbot", icon=":material/chat:")
+NOTES = st.Page(notes_page, title=t("page_notes"), url_path="notes", icon=":material/sticky_note_2:")
 
 # ------------------------------------------------------------------ header, also on the sign-in pages
-left, right = st.columns([5, 1], vertical_alignment="center")
-with right.popover(st.session_state.ui_lang.upper(), icon=":material/language:", help=t("display_language")):
+header = st.container(horizontal=True, wrap=False, horizontal_alignment="distribute", vertical_alignment="center")
+header.title("ShopNova Support Copilot", width="stretch")
+with header.popover(st.session_state.ui_lang.upper(), icon=":material/language:", help=t("display_language")):
     st.radio(t("display_language"), list(LANGUAGES), key="ui_lang", format_func=LANGUAGES.get)
     st.radio(t("question_language"), ["auto", *LANGUAGES], key="question_lang", help=t("question_language_help"),
              format_func=lambda v: t("auto") if v == "auto" else LANGUAGES[v])
-left.title("ShopNova Support Copilot")
 if st.query_params.get("lang", "en") != st.session_state.ui_lang:       # also after a page change, which clears the address
     st.query_params["lang"] = st.session_state.ui_lang
 
@@ -369,21 +396,26 @@ def sign_out():
     st.session_state.start_over = True
 
 
-menu = st.navigation([QUESTION, ANSWER, CHAT, NOTES], position="top")
+menu = st.navigation([QUESTION, ANSWER, CHAT, NOTES], position="sidebar", expanded=True)
 if st.session_state.pop("start_over", False):             # after a sign-out, the next person starts on the first page
     st.switch_page(QUESTION)
 
 # ------------------------------------------------------------------ sidebar: trusted identity only
 with st.sidebar:
     agent_id = st.session_state.user["username"]        # from the sign-in, never from the chat text
+    ticket_id = st.selectbox(t("ticket"), list(tickets), format_func=lambda k: f"{k} · {tickets[k]}", key="ticket_id")
+    st.caption(tickets[ticket_id])                      # the menu above cuts a long title
+    if st.session_state.get("conversations", {}).get((agent_id, ticket_id)):
+        with st.popover(t("clear"), key="ask_clear"):
+            st.markdown(t("clear_sure"))
+            if st.button(t("delete_yes"), key="clear_conv", type="primary"):
+                st.session_state.conversations.pop((agent_id, ticket_id), None)
+                st.session_state.pop("last_feedback", None)
+                st.session_state.pop("kept_form", None)
+                st.rerun()
+    st.divider()
     st.text(st.session_state.user["full_name"])
     st.button(t("sign_out"), key="sign_out", on_click=sign_out)
-    ticket_id = st.selectbox(t("ticket"), list(tickets), format_func=lambda k: f"{k} · {tickets[k]}", key="ticket_id")
-    if st.button(t("clear"), key="clear_conv"):
-        st.session_state.setdefault("conversations", {}).pop((agent_id, ticket_id), None)
-        st.session_state.pop("last_feedback", None)
-        st.session_state.pop("kept_form", None)
-        st.rerun()
     st.caption(t("version", v=CFG["app_version"], n=len(service.policies)))
     changed = differences(policies, load_policies(PROJECT / CFG["kb_path"])) if (PROJECT / CFG["kb_path"]).is_file() else []
     if changed:

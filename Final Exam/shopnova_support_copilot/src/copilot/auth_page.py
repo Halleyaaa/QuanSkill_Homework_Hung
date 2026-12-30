@@ -19,7 +19,7 @@ def _enter(user: dict) -> None:
 def _recovery_code(t) -> None:
     """Shown after registering and after a reset. The code is not stored in readable form, so this is the only chance."""
     new = st.session_state.new_code
-    st.subheader(t("code_title"))
+    st.header(t("code_title"))
     st.success(t(new["message"]))
     st.markdown(t("code_help"))
     st.code(new["code"], language=None)
@@ -41,7 +41,7 @@ def show(t, accounts: Accounts) -> None:
     if "new_code" in st.session_state:
         return _recovery_code(t)
     view = st.session_state.get("auth_view", "sign_in")
-    st.subheader(t(f"{view}_title"))
+    st.header(t(f"{view}_title"))
     fields = {"sign_in": ("login", "password"), "register": ("full_name", "username", "email", "new_password", "repeat"),
               "forgot": ("login", "code", "new_password", "repeat")}[view]
     if view == "forgot":
@@ -49,7 +49,9 @@ def show(t, accounts: Accounts) -> None:
     with st.form(f"{view}_form"):
         v = _fields(t, *fields)
         submitted = st.form_submit_button(t(f"{view}_button"), type="primary", width="stretch")
-    if submitted:
+    if submitted and not all(value.strip() for value in v.values()):
+        st.error(t("err_empty"))
+    elif submitted:
         try:
             if view == "sign_in":
                 _enter(accounts.sign_in(v["login"], v["password"]))
