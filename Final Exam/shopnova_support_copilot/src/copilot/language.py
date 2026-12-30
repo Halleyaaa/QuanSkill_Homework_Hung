@@ -60,6 +60,7 @@ UI = {  # key: (English, Vietnamese)
     "chat_details": ("Conditions, exceptions and source", "Điều kiện, ngoại lệ và nguồn"),
     "chat_fill": ("Type the details, for example \"10 days, unused, regular item\", or choose them here:",
                   "Nhập thông tin, ví dụ \"10 ngày, chưa dùng, hàng thường\", hoặc chọn ở đây:"),
+    "chat_question": ("Your question", "Câu hỏi của bạn"), "chat_answer": ("Answer to this question", "Trả lời cho câu hỏi này"),
     "chat_send": ("Send details", "Gửi thông tin"),
     "sign_out": ("Sign out", "Đăng xuất"),
     "db_error": ("The database is not answering. Nothing was saved. Try again in a moment.",
