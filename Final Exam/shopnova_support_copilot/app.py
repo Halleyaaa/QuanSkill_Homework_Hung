@@ -23,7 +23,7 @@ from copilot.database import Database, DatabaseError  # noqa: E402
 from copilot.factory import ROOT as PROJECT, build_service, load_config  # noqa: E402
 from copilot.kb_backend import load_policies  # noqa: E402
 from copilot.language import LANGUAGES, Display, question_for_search  # noqa: E402
-from copilot.look import LOOK, PAGE, SIGNATURE  # noqa: E402
+from copilot.look import LOOK, SIGNATURE  # noqa: E402
 from copilot.memory import save_explicit_memory, write_policy  # noqa: E402
 from copilot.monitoring import load_events, open_reports, record, record_request  # noqa: E402
 from copilot.policy_checks import FACT_OPTIONS  # noqa: E402
@@ -91,7 +91,7 @@ radial-gradient(1.5px 1.5px at 92% 58%,#FFF7,transparent),radial-gradient(1px 1p
 :is([class*='st-key-del_'],.st-key-clear_conv) button:hover{background:#912018;border-color:#912018;}
 """
 st.html(f"<style>{SIGNATURE}</style>")
-st.html(f"<style>{(LOOK + STYLE).replace("[data-testid='stMain']", PAGE)}</style>")
+st.html(f"<style>{LOOK}{STYLE}</style>")
 # Screen readers and browser translation need the real page language.
 st.html(f"<script>document.documentElement.lang = '{st.session_state.ui_lang}'</script>", unsafe_allow_javascript=True)
 
@@ -301,6 +301,16 @@ def answer_page():
                 st.divider()
 
 
+def scroll_chat(key: str, last: bool = False):
+    """Move once to the newest question, or to the message at the end of the page. After that only the reader scrolls. `key` makes it run again."""
+    target = "const m = document.querySelectorAll(\"[data-testid='stChatMessage']:has([aria-label='Chat message from user'])\"); const e = m[m.length - 1];"
+    if last:
+        target = "const e = document.querySelector('.st-key-chat_feedback');"
+    st.html(f"""<script>/* {key} */ setTimeout(() => {{ {target} if (!e) return; e.style.scrollMarginTop = '4.5rem';
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        e.scrollIntoView({{block: '{'center' if last else 'start'}', behavior: calm ? 'auto' : 'smooth'}}); }}, 500);</script>""", unsafe_allow_javascript=True)
+
+
 def ask_ready(text: str):
     st.session_state.chat_ready = text
 
@@ -318,34 +328,46 @@ def chat_page():
                 st.button(text, key=f"ready_{c['id']}", on_click=ask_ready, args=(text,), width="stretch")
     pending = st.session_state.pending.get(turns[-1].turn_id) if turns else None      # of this ticket, not of another one
     for i in range(0, len(turns), 2):
-        with st.chat_message("user", avatar=":material/person:"):
-            st.text(turns[i].text)
-        d = details[turns[i + 1].turn_id]
-        with st.chat_message("assistant", avatar=":material/policy:"):
-            show_reply(d)
-            if d.checks or d.sources:
-                with st.expander(t("chat_details")):
-                    show_evidence(d)
-            if d is latest:
-                show_report_button(d)
-                if pending:
-                    with st.form("chat_details_form", clear_on_submit=True):
-                        st.caption(t("chat_fill"))
-                        columns = st.columns(len(pending["missing"]))
-                        given = {name: (days if name.startswith("days_") else choice)(col, name, key=f"chat_{name}")
-                                 for col, name in zip(columns, pending["missing"])}
-                        if st.form_submit_button(t("chat_send")) and any(v is not None for v in given.values()):
-                            typed = "; ".join(f"{t.fact(k)}: {v if k.startswith('days_') else t.option(k, v)}" for k, v in given.items() if v is not None)
-                            ask(typed, pending["question"], {**pending["facts"], **given})
-                            st.rerun()
-    show_feedback()
-    text = st.chat_input(t("chat_input"), key="chat_text", max_chars=service.max_question_characters) or st.session_state.pop("chat_ready", None)
+        with st.container(key=f"qa_{i}", gap=None):          # one card: the question on top, its answer below
+            with st.chat_message("user", avatar=":material/person:"):
+                st.markdown(f"**{t('chat_question')}**")
+                st.text(turns[i].text)
+            d = details[turns[i + 1].turn_id]
+            with st.chat_message("assistant", avatar=":material/policy:"):
+                st.markdown(f"**{t('chat_answer')}**")
+                show_reply(d)
+                if d.checks or d.sources:
+                    with st.expander(t("chat_details")):
+                        show_evidence(d)
+                if d is latest:
+                    show_report_button(d)
+                    if pending:
+                        with st.form("chat_details_form", clear_on_submit=True):
+                            st.caption(t("chat_fill"))
+                            columns = st.columns(len(pending["missing"]))
+                            given = {name: (days if name.startswith("days_") else choice)(col, name, key=f"chat_{name}")
+                                     for col, name in zip(columns, pending["missing"])}
+                            if st.form_submit_button(t("chat_send")) and any(v is not None for v in given.values()):
+                                typed = "; ".join(f"{t.fact(k)}: {v if k.startswith('days_') else t.option(k, v)}" for k, v in given.items() if v is not None)
+                                ask(typed, pending["question"], {**pending["facts"], **given})
+                                st.rerun()
+    feedback = st.container(key="chat_feedback")
+    with feedback:
+        show_feedback()
+    if turns and st.session_state.get("chat_seen") != turns[-1].turn_id:       # a new reply, or the page was just opened
+        st.session_state.chat_seen = turns[-1].turn_id
+        scroll_chat(turns[-1].turn_id)
+    # In st.bottom the box is pinned, but the page scrolls normally. A plain st.chat_input makes Streamlit pull the page to its end
+    # whenever something opens, for example the ready-made questions.
+    text = st.bottom.chat_input(t("chat_input"), key="chat_text", max_chars=service.max_question_characters) or st.session_state.pop("chat_ready", None)
     if text:
         question, facts = next_request(question_for_search(text, st.session_state.question_lang), pending, service.policies)
         ask(text.strip(), question, facts)
         if st.session_state.last_feedback is None:
             st.rerun()
-        show_feedback()
+        with feedback:
+            show_feedback()
+        scroll_chat(st.session_state.last_feedback.request_id, last=True)
 
 
 def notes_page():
@@ -476,6 +498,8 @@ latest = details.get(turns[-1].turn_id) if turns else None
 missing = {c["fact"] for c in latest.checks if c["state"] == "missing"} if latest else set()
 
 st.session_state.kept_choices = {name: st.session_state[name] for name in KEPT}
+if menu != CHAT:
+    st.session_state.pop("chat_seen", None)
 try:
     menu.run()
 except DatabaseError:

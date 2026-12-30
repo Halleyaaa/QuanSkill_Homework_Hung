@@ -32,10 +32,14 @@ LOOK = """
 [data-testid='stAlertContainer']{border-left:4px solid currentColor;}
 [data-testid='stTable'] th{background:rgba(138,150,111,.18);}
 [data-testid='stTable'] :is(th,th *){font-weight:600;color:inherit;}
-[data-testid='stChatMessage']{border-radius:1rem;}
-[data-testid='stChatMessage']:has([aria-label='Chat message from user']){background:rgba(138,150,111,.18);}
-[data-testid='stChatMessageAvatarCustom']{background:rgba(138,150,111,.14);border-color:#8A966F;}
-@media (max-width:640px){[data-testid='stMain'] h1{font-size:1rem;letter-spacing:.03em;}[data-testid='stMain'] h2{font-size:1.65rem;}[data-testid='stForm']{padding:1rem;}}
+/* chat: a question and its answer are one card with the same edges; the icon stands beside the label, and the text starts below it */
+[class*='st-key-qa_']{border:1px solid #8A966F;border-radius:1rem;overflow:hidden;margin-bottom:1rem;box-shadow:0 4px 16px rgba(60,70,45,.08);}
+[data-testid='stChatMessage']{position:relative;padding:1rem 1.25rem;border-radius:0;background:transparent;}
+[data-testid='stChatMessage']:has([aria-label='Chat message from user']){background:rgba(138,150,111,.24);border-bottom:1px solid rgba(138,150,111,.5);}
+[data-testid='stChatMessageAvatarCustom']{position:absolute;top:1rem;left:1.25rem;background:rgba(138,150,111,.14);border-color:#8A966F;}
+[data-testid='stChatMessage']:has([aria-label='Chat message from assistant']) [data-testid='stChatMessageAvatarCustom']{background:#4F6342;border-color:#4F6342;}
+[data-testid='stChatMessage']:has([aria-label='Chat message from assistant']) [data-testid='stChatMessageAvatarCustom'] *{color:#FBF8EF;}
+[data-testid='stChatMessageContent']{margin:0;padding:0;}
+[data-testid='stChatMessageContent']>[data-testid='stVerticalBlock']>[data-testid='stElementContainer']:first-child{display:flex;align-items:center;min-height:2rem;padding-left:2.75rem;}
+@media (max-width:640px){[data-testid='stMain'] h1{font-size:1rem;letter-spacing:.03em;}[data-testid='stMain'] h2{font-size:1.65rem;}[data-testid='stForm']{padding:1rem;}[data-testid='stChatMessage']{padding:1rem .75rem;}[data-testid='stChatMessageAvatarCustom']{left:.75rem;}}
 """
-# The Chatbot page has another container than the other pages.
-PAGE = ":is([data-testid='stMain'],[data-testid='stAppScrollToBottomContainer'])"

@@ -108,6 +108,8 @@ def test_chat_details_can_be_chosen():
 
 def test_chat_ready_question():
     at = _open(_page("vi"), "chatbot")
+    # otherwise Streamlit pulls the page to its end whenever the list of questions opens
+    assert not at.chat_input(key="chat_text").proto.is_auto_positioned_at_bottom
     at.selectbox(key="chat_topic").set_value("bh").run()
     at.button(key="ready_bh-01").click().run()
     assert not at.exception and at.success and any("12 tháng" in m.value for m in at.markdown)
