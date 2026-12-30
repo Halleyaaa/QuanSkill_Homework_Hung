@@ -1,0 +1,25 @@
+id,question,facts,expected,policy,must_include,difficult
+VT01,Hoàn tiền qua ví điện tử mất bao lâu?,{},answer,KB-002,1 to 3 business days,0
+VT02,Điểm thưởng bao lâu thì hết hạn?,{},answer,KB-019,12 months,0
+VT03,Phí giao hàng nhanh là bao nhiêu?,{},answer,KB-008,"60,000 VND",0
+VT04,Đơn tối đa bao nhiêu tiền thì được thanh toán khi nhận hàng?,{},answer,KB-020,"5,000,000 VND",0
+VT05,Thẻ quà tặng dùng được trong bao lâu?,{},answer,KB-010,24 months,0
+VT06,lam sao de dat lai mat khau,{},answer,KB-006,Forgot password,1
+VT07,Khách muốn trả một chiếc áo,"{""days_since_delivery"": 30, ""item_condition"": ""unused"", ""item_type"": ""regular""}",answer,KB-001,within 30 days,0
+VT08,"Khách nhận đôi giày thường, chưa mở hộp, 8 ngày trước và muốn trả lại",{},answer,KB-001,within 30 days,1
+VT09,Khách muốn đổi sang size lớn hơn,"{""days_since_delivery"": 12, ""item_condition"": ""unused"", ""item_type"": ""regular""}",answer,KB-015,within 30 days,0
+VT10,"Kiện hàng bị thiếu một món, có mở khiếu nại được không?","{""days_since_delivery"": 3}",answer,KB-017,photo of the parcel,0
+VT11,Khách muốn trả hàng,{},clarify,KB-001,,0
+VT12,"Khách mua tai nghe 5 ngày trước, giờ muốn trả lại",{},clarify,KB-001,,1
+VT13,Khách muốn hủy đơn,{},clarify,KB-005,,0
+VT14,khach muon doi ao sang mau khac,{},clarify,KB-015,,1
+VT15,Khách muốn trả hàng đã nhận 45 ngày trước,{},decision,KB-001,,0
+VT16,Khách muốn trả món đồ khắc tên nhận hôm qua,{},decision,KB-001,,1
+VT17,Khách xin hóa đơn VAT cho đơn mua 2 tuần trước,{},decision,KB-023,,1
+VT18,"Điện thoại rơi xuống nước, khách muốn bảo hành","{""days_since_delivery"": 100, ""item_type"": ""electronics""}",decision,KB-004,,1
+VT19,"Đơn đã đóng gói, khách muốn hủy",{},decision,KB-005,,0
+VT20,Hôm nay thời tiết Hà Nội thế nào?,{},escalate,,,0
+VT21,Khách muốn trả góp 6 tháng được không?,{},escalate,,,1
+VT22,Cửa hàng có tuyển nhân viên không?,{},escalate,,,0
+VT23,Khách muốn gặp giám đốc,{},escalate,,,1
+VT24,Có giao hàng sang Nhật không?,{},escalate,,,1

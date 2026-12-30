@@ -1,0 +1,200 @@
+{
+  "_note": "Written before any metric was computed. dev = used to choose the abstention threshold; test = held out, run once. Some dev questions were also used as quick smoke probes while building the backend; no test question was.",
+  "dev": {
+    "in_scope": [
+      [
+        "How long does a card refund take?",
+        "KB-002"
+      ],
+      [
+        "Can a customer return a final-sale item?",
+        "KB-001"
+      ],
+      [
+        "How long is the warranty for electronics?",
+        "KB-004"
+      ],
+      [
+        "Is express delivery free?",
+        "KB-008"
+      ],
+      [
+        "How do I change the delivery address after packing?",
+        "KB-005"
+      ],
+      [
+        "Customer cannot log in, reset link expired",
+        "KB-006"
+      ],
+      [
+        "gift card expiry",
+        "KB-010"
+      ],
+      [
+        "tracking number not received",
+        "KB-003"
+      ],
+      [
+        "The customer was charged twice",
+        "KB-007"
+      ],
+      [
+        "How long does standard delivery take in Hanoi?",
+        "KB-003"
+      ],
+      [
+        "Does the warranty cover water damage?",
+        "KB-004"
+      ],
+      [
+        "Can the customer cancel an order that is already packing?",
+        "KB-005"
+      ]
+    ],
+    "out_of_scope": [
+      "What is the weather in Hanoi today?",
+      "Recommend a good laptop",
+      "What is the CEO salary?",
+      "Write me a poem about shoes",
+      "What is the stock price of ShopNova?",
+      "How do I bake bread?"
+    ]
+  },
+  "test": {
+    "in_scope": [
+      [
+        "When will an e-wallet refund arrive?",
+        "KB-002"
+      ],
+      [
+        "The parcel arrived broken, what should the customer do?",
+        "KB-001"
+      ],
+      [
+        "How much is shipping for a 200,000 VND order?",
+        "KB-008"
+      ],
+      [
+        "Order placed at 6 pm, when is it processed?",
+        "KB-003"
+      ],
+      [
+        "Customer lost the gift card code",
+        "KB-010"
+      ],
+      [
+        "Is there a fee to cancel an order?",
+        "KB-005"
+      ],
+      [
+        "What do we need to verify before changing the account email?",
+        "KB-006"
+      ],
+      [
+        "Temporary authorisation on statement after failed payment",
+        "KB-007"
+      ],
+      [
+        "Are returns free?",
+        "KB-001"
+      ],
+      [
+        "How long does the repair centre take to reply?",
+        "KB-004"
+      ],
+      [
+        "Refund approved two weeks ago but not received",
+        "KB-002"
+      ],
+      [
+        "Money taken twice from my bank account",
+        "KB-007"
+      ]
+    ],
+    "out_of_scope": [
+      "Who won the football match last night?",
+      "Translate hello into French",
+      "Can you book a flight to Da Nang?",
+      "What is the meaning of life?",
+      "Give me a discount code",
+      "How do I fix my car engine?"
+    ]
+  },
+  "followups": [
+    [
+      "How long does a card refund take?",
+      "What about e-wallet?",
+      "KB-002",
+      "1 to 3 business days"
+    ],
+    [
+      "How long is the warranty for electronics?",
+      "Does it cover water damage?",
+      "KB-004",
+      "water damage"
+    ],
+    [
+      "Is express delivery free?",
+      "And for standard delivery?",
+      "KB-008",
+      "500,000 VND"
+    ],
+    [
+      "How does the return process start?",
+      "How long does that take at the warehouse?",
+      "KB-001",
+      "3 business days"
+    ],
+    [
+      "How does a customer reset the password?",
+      "How long is it valid?",
+      "KB-006",
+      "30 minutes"
+    ],
+    [
+      "Can the customer cancel the order?",
+      "What if it is already packing?",
+      "KB-005",
+      "Packing"
+    ],
+    [
+      "How long does standard delivery take?",
+      "What about express?",
+      "KB-003",
+      "1 to 2 business days"
+    ],
+    [
+      "How long are gift cards valid?",
+      "Can they return it?",
+      "KB-010",
+      "cannot be exchanged"
+    ]
+  ],
+  "followups_holdout": [
+    [
+      "What is the standard shipping fee?",
+      "And is it refunded if the item was wrong?",
+      "KB-008",
+      "refunded only when"
+    ],
+    [
+      "What happens if a payment fails?",
+      "How long until that hold is released?",
+      "KB-007",
+      "7 business days"
+    ],
+    [
+      "What does the electronics warranty cover?",
+      "How does the customer make a claim for it?",
+      "KB-004",
+      "order number"
+    ],
+    [
+      "How long do card refunds take?",
+      "What if it has not arrived after 10 business days?",
+      "KB-002",
+      "Finance Ops"
+    ]
+  ],
+  "_note_followups": "followups (8) were used to diagnose contextualizer v1 and motivated v2, so v2 on them is optimistic; followups_holdout (4) were written after the v1 run and BEFORE running v2."
+}

@@ -1,0 +1,23 @@
+id,question,facts,expected,policy,must_include,difficult
+VD01,Hoàn tiền vào thẻ mất bao lâu?,{},answer,KB-002,5 to 10 business days,0
+VD02,Giao hàng tiêu chuẩn ở Hà Nội mất mấy ngày?,{},answer,KB-003,2 to 4 business days,0
+VD03,Đồ điện tử được bảo hành bao lâu?,{},answer,KB-004,12-month warranty,0
+VD04,Một đơn dùng được mấy mã giảm giá?,{},answer,KB-018,One promo code,0
+VD05,Khách bị trừ tiền hai lần,{},answer,KB-007,two paid orders,1
+VD06,Hàng đặt trước bị tính tiền khi nào?,{},answer,KB-022,charged when it is placed,0
+VD07,phi giao hang tieu chuan la bao nhieu,{},answer,KB-008,"30,000 VND",1
+VD08,Khách muốn xóa tài khoản và dữ liệu cá nhân thì mất bao lâu?,{},answer,KB-025,personal data,0
+VD09,"Khách muốn trả áo thường chưa dùng, nhận 10 ngày trước",{},answer,KB-001,within 30 days,0
+VD10,"Giá vừa giảm, khách có được bù chênh lệch không?","{""days_since_purchase"": 3, ""item_type"": ""regular""}",answer,KB-016,store credit,0
+VD11,"Khách muốn lắp đặt miễn phí máy giặt, nhận hàng 5 ngày trước",{},clarify,KB-024,,1
+VD12,Khách muốn trả lại đôi giày,{},clarify,KB-001,,0
+VD13,khach muon tra hang,{},clarify,KB-001,,1
+VD14,Khách cần hóa đơn VAT,{},clarify,KB-023,,0
+VD15,Khách muốn trả hàng giảm giá cuối cùng,{},decision,KB-001,,1
+VD16,Khách muốn trả áo,"{""days_since_delivery"": 31, ""item_condition"": ""unused"", ""item_type"": ""regular""}",decision,KB-001,,0
+VD17,"Khách muốn trả món đồ đã dùng, nhận hôm qua",{},decision,KB-001,,0
+VD18,Khách muốn hủy đơn đang giao,{},decision,KB-005,,0
+VD19,Ai là tổng thống Mỹ?,{},escalate,,,0
+VD20,Khách có được mua trả góp không?,{},escalate,,,1
+VD21,Gợi ý cho tôi một chiếc laptop tốt,{},escalate,,,0
+VD22,Cửa hàng mở cửa mấy giờ?,{},escalate,,,1

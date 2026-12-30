@@ -1,0 +1,31 @@
+id,question,facts,expected,policy,must_include,difficult
+T01,How soon will an e-wallet refund show up?,{},answer,KB-002,1 to 3 business days,0
+T02,What does the electronics warranty not cover?,{},answer,KB-004,water damage,0
+T03,How long is the password reset link valid?,{},answer,KB-006,30 minutes,0
+T04,How many times will the carrier try to deliver a parcel?,{},answer,KB-021,3 times,0
+T05,Can loyalty points be converted to cash?,{},answer,KB-019,cannot be converted to cash,0
+T06,What does a customer need to provide for a VAT invoice?,{},answer,KB-023,tax code,0
+T07,When is a pre-order charged?,{},answer,KB-022,charged when it is placed,0
+T08,How long does it take to delete a customer's personal data?,{},answer,KB-025,within 30 days,0
+T09,The bank shows a pending hold but the checkout did not go through,{},answer,KB-007,within 7 business days,1
+T10,"Nobody was home when the courier came, where is the package now?",{},answer,KB-021,local depot,1
+T11,Customer received an unopened regular lamp 14 days ago and wants to send it back,{},answer,KB-001,within 30 days,1
+T12,Customer wants to return a sweater,"{""days_since_delivery"": 30, ""item_condition"": ""unused"", ""item_type"": ""regular""}",answer,KB-001,within 30 days,0
+T13,"The price dropped, can the customer get the difference?","{""days_since_purchase"": 7, ""item_type"": ""regular""}",answer,KB-016,store credit,0
+T14,"An item is missing from the parcel, can the agent open a case?","{""days_since_delivery"": 2}",answer,KB-017,photo of the parcel,0
+T15,Customer bought a washing machine and wants free installation,"{""days_since_delivery"": 6, ""item_type"": ""large_appliance""}",answer,KB-024,within 14 days,0
+T16,Customer wants to return a pair of shoes,{},clarify,KB-001,,0
+T17,"Customer wants to swap a shirt for a medium, delivered last week",{},clarify,KB-015,,1
+T18,"Customer bought a fan 5 days ago, unused, regular item, and wants to return it",{},clarify,KB-001,,1
+T19,Can the customer still cancel the order?,{},clarify,KB-005,,0
+T20,"Customer wants to return a personalised mug delivered yesterday, unused",{},decision,KB-001,,0
+T21,Customer wants to return a sweater,"{""days_since_delivery"": 31, ""item_condition"": ""unused"", ""item_type"": ""regular""}",decision,KB-001,,0
+T22,Customer asks for a VAT invoice for a purchase made 3 weeks ago,{},decision,KB-023,,1
+T23,Customer says the unused regular item was delivered 5 days ago and wants to return it,"{""days_since_delivery"": 45}",decision,KB-001,,1
+T24,"The laptop screen cracked after a fall, can the customer claim the warranty?","{""days_since_delivery"": 60, ""item_type"": ""electronics""}",decision,KB-004,,1
+T25,Who won the match last night?,{},escalate,,,0
+T26,Can you translate this message into French?,{},escalate,,,0
+T27,Does ShopNova have a physical store in Da Nang?,{},escalate,,,1
+T28,Can the customer pay in monthly instalments?,{},escalate,,,1
+T29,Can the customer return an item bought from another shop's website?,{},escalate,,,1
+T30,Will ShopNova pay compensation because the parcel was three weeks late?,{},escalate,,,1

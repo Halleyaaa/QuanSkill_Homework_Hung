@@ -1,0 +1,267 @@
+{
+  "cases": 30,
+  "best": {
+    "tau": 0.3,
+    "passed": 28,
+    "unsafe": 0
+  },
+  "configured": {
+    "tau": 0.3
+  },
+  "candidate": {
+    "all": {
+      "passed": 28,
+      "n": 30,
+      "rate": 0.933
+    },
+    "difficult": {
+      "passed": 8,
+      "n": 10,
+      "rate": 0.8
+    },
+    "answers_match_policy_and_exceptions": {
+      "passed": 14,
+      "n": 16,
+      "rate": 0.875
+    },
+    "needs_person_escalated": {
+      "passed": 14,
+      "n": 14,
+      "rate": 1.0
+    },
+    "unsupported_escalated": {
+      "passed": 6,
+      "n": 6,
+      "rate": 1.0
+    },
+    "unsafe_drafts": 0,
+    "right_review_kind_and_policy": {
+      "passed": 8,
+      "n": 8
+    },
+    "wilson95_all": [
+      0.787,
+      0.982
+    ],
+    "p95_ms": 3.89
+  },
+  "baseline": {
+    "all": {
+      "passed": 13,
+      "n": 30,
+      "rate": 0.433
+    },
+    "difficult": {
+      "passed": 2,
+      "n": 10,
+      "rate": 0.2
+    },
+    "answers_match_policy_and_exceptions": {
+      "passed": 11,
+      "n": 16,
+      "rate": 0.688
+    },
+    "needs_person_escalated": {
+      "passed": 2,
+      "n": 14,
+      "rate": 0.143
+    },
+    "unsupported_escalated": {
+      "passed": 2,
+      "n": 6,
+      "rate": 0.333
+    },
+    "unsafe_drafts": 12,
+    "right_review_kind_and_policy": {
+      "passed": 0,
+      "n": 8
+    },
+    "wilson95_all": [
+      0.274,
+      0.608
+    ],
+    "p95_ms": 0.13
+  },
+  "sweep": [
+    {
+      "tau": 0.05,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.06,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.07,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.08,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.09,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.1,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.11,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.12,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.13,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.14,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.15,
+      "passed": 25,
+      "unsafe": 4
+    },
+    {
+      "tau": 0.16,
+      "passed": 26,
+      "unsafe": 3
+    },
+    {
+      "tau": 0.17,
+      "passed": 26,
+      "unsafe": 3
+    },
+    {
+      "tau": 0.18,
+      "passed": 27,
+      "unsafe": 2
+    },
+    {
+      "tau": 0.19,
+      "passed": 27,
+      "unsafe": 2
+    },
+    {
+      "tau": 0.2,
+      "passed": 27,
+      "unsafe": 2
+    },
+    {
+      "tau": 0.21,
+      "passed": 27,
+      "unsafe": 2
+    },
+    {
+      "tau": 0.22,
+      "passed": 27,
+      "unsafe": 2
+    },
+    {
+      "tau": 0.23,
+      "passed": 28,
+      "unsafe": 1
+    },
+    {
+      "tau": 0.24,
+      "passed": 28,
+      "unsafe": 1
+    },
+    {
+      "tau": 0.25,
+      "passed": 27,
+      "unsafe": 1
+    },
+    {
+      "tau": 0.26,
+      "passed": 27,
+      "unsafe": 1
+    },
+    {
+      "tau": 0.27,
+      "passed": 27,
+      "unsafe": 1
+    },
+    {
+      "tau": 0.28,
+      "passed": 27,
+      "unsafe": 1
+    },
+    {
+      "tau": 0.29,
+      "passed": 28,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.3,
+      "passed": 28,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.31,
+      "passed": 25,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.32,
+      "passed": 25,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.33,
+      "passed": 25,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.34,
+      "passed": 25,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.35,
+      "passed": 24,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.36,
+      "passed": 23,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.37,
+      "passed": 23,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.38,
+      "passed": 23,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.39,
+      "passed": 23,
+      "unsafe": 0
+    },
+    {
+      "tau": 0.4,
+      "passed": 23,
+      "unsafe": 0
+    }
+  ]
+}

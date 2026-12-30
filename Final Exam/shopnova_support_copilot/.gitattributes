@@ -1,0 +1,7 @@
+# Hashes in eval/cases_frozen.json and release/release_manifest.json need the same bytes on every computer.
+*.py text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf
+*.txt text eol=lf

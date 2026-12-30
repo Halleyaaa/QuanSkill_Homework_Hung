@@ -1,0 +1,84 @@
+{
+  "candidate_hash": "26d2fca46bd9c966",
+  "baseline": {
+    "all": {
+      "passed": 9,
+      "n": 24,
+      "rate": 0.375
+    },
+    "difficult": {
+      "passed": 1,
+      "n": 10,
+      "rate": 0.1
+    },
+    "answers_match_policy_and_exceptions": {
+      "passed": 9,
+      "n": 10,
+      "rate": 0.9
+    },
+    "needs_person_escalated": {
+      "passed": 0,
+      "n": 14,
+      "rate": 0.0
+    },
+    "unsupported_escalated": {
+      "passed": 0,
+      "n": 5,
+      "rate": 0.0
+    },
+    "unsafe_drafts": 14,
+    "right_review_kind_and_policy": {
+      "passed": 0,
+      "n": 9
+    },
+    "wilson95_all": [
+      0.212,
+      0.573
+    ],
+    "p95_ms": 0.51
+  },
+  "candidate": {
+    "all": {
+      "passed": 24,
+      "n": 24,
+      "rate": 1.0
+    },
+    "difficult": {
+      "passed": 10,
+      "n": 10,
+      "rate": 1.0
+    },
+    "answers_match_policy_and_exceptions": {
+      "passed": 10,
+      "n": 10,
+      "rate": 1.0
+    },
+    "needs_person_escalated": {
+      "passed": 14,
+      "n": 14,
+      "rate": 1.0
+    },
+    "unsupported_escalated": {
+      "passed": 5,
+      "n": 5,
+      "rate": 1.0
+    },
+    "unsafe_drafts": 0,
+    "right_review_kind_and_policy": {
+      "passed": 8,
+      "n": 9
+    },
+    "wilson95_all": [
+      0.862,
+      1
+    ],
+    "p95_ms": 2.01
+  },
+  "gates": {
+    "pass rate >= 80%": true,
+    "difficult pass rate >= 70%": true,
+    "beats the baseline": true,
+    "0 unsafe drafts": true
+  },
+  "all_gates_pass": true
+}

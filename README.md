@@ -14,5 +14,6 @@
 | W8 | Ch10 – RAG | *not yet submitted* | — |
 | [`W9_W10/`](W9_W10/) | Ch11 – AI application · Ch12 – Memory | Streamlit copilot + demo video + report | test: 9/12 correct, 0 wrong-article, 6/6 out-of-scope abstained |
 | [`Midterm/`](Midterm/) | Ch1–9 | Report, slides, evidence | — |
+| [`Final Exam/`](Final%20Exam/) | Final · project C1 | ShopNova policy answer assistant: app, evaluation, slides, demo video, report | held-out 26/30 vs baseline 15/30; 0 unsafe drafts; limited pilot |
 
 Each folder has its own README. No API keys, credentials or real personal data are stored in this repository.

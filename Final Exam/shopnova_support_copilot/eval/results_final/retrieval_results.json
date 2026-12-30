@@ -1,0 +1,41 @@
+{
+  "candidate_hash": "1fb788e2628fd111",
+  "english": {
+    "search": {
+      "cases_with_a_policy": 24,
+      "candidate_first": 20,
+      "candidate_in_first_3": 21,
+      "baseline_first": 20,
+      "not_first": [
+        "T09 expected KB-007, ranked first KB-018",
+        "T10 expected KB-021, ranked first KB-001",
+        "T11 expected KB-001, ranked first KB-002",
+        "T17 expected KB-015, ranked first KB-001"
+      ]
+    },
+    "citations": {
+      "drafts": 12,
+      "first_citation_is_expected_policy": 12,
+      "sentences": 24,
+      "sentences_found_in_cited_paragraph": 24
+    }
+  },
+  "vietnamese": {
+    "search": {
+      "cases_with_a_policy": 19,
+      "candidate_first": 17,
+      "candidate_in_first_3": 19,
+      "baseline_first": 16,
+      "not_first": [
+        "VT08 expected KB-001, ranked first KB-002",
+        "VT12 expected KB-001, ranked first KB-002"
+      ]
+    },
+    "citations": {
+      "drafts": 10,
+      "first_citation_is_expected_policy": 10,
+      "sentences": 22,
+      "sentences_found_in_cited_paragraph": 22
+    }
+  }
+}

@@ -1,0 +1,31 @@
+id,question,facts,expected,policy,must_include,difficult
+D01,How long does a card refund take?,{},answer,KB-002,5 to 10 business days,0
+D02,How long is the warranty for electronics?,{},answer,KB-004,12-month warranty,0
+D03,Is express delivery free?,{},answer,KB-008,"60,000 VND",0
+D04,"Customer cannot log in, reset link expired",{},answer,KB-006,30 minutes,0
+D05,gift card expiry,{},answer,KB-010,24 months,0
+D06,The customer was charged twice,{},answer,KB-007,two paid orders,1
+D07,"The parcel arrived broken, what should the customer do?",{},answer,KB-001,within 48 hours,1
+D08,"Order placed at 6 pm, when is it processed?",{},answer,KB-003,next business day,1
+D09,Money taken twice from my bank account,{},answer,KB-007,two paid orders,1
+D10,Are returns free?,{},answer,KB-001,Returns are free,0
+D11,How many promo codes can be used on one order?,{},answer,KB-018,One promo code,0
+D12,When do loyalty points expire?,{},answer,KB-019,12 months,0
+D13,What is the limit for cash on delivery?,{},answer,KB-020,"5,000,000 VND",0
+D14,Can the customer return an unused regular item delivered 10 days ago?,{},answer,KB-001,within 30 days,0
+D15,Customer wants to exchange shoes for a bigger size,"{""days_since_delivery"": 5, ""item_condition"": ""unused"", ""item_type"": ""regular""}",answer,KB-015,within 30 days,0
+D16,Can the customer cancel an order that is not packed yet?,{},answer,KB-005,free of charge,0
+D17,Customer wants to return an item,{},clarify,KB-001,,0
+D18,Customer wants to return a jacket delivered 12 days ago,{},clarify,KB-001,,1
+D19,"Customer asks for a VAT invoice, is it possible?",{},clarify,KB-023,,0
+D20,Can a customer return a final-sale item?,{},decision,KB-001,,0
+D21,Can the customer cancel an order that is already packing?,{},decision,KB-005,,0
+D22,Customer wants to return an opened item delivered 3 days ago,{},decision,KB-001,,1
+D23,Customer wants to return an item,"{""days_since_delivery"": 31, ""item_condition"": ""unused"", ""item_type"": ""regular""}",decision,KB-001,,1
+D24,Customer wants a warranty repair for a phone dropped in water,"{""days_since_delivery"": 90, ""item_type"": ""electronics""}",decision,KB-004,,1
+D25,What is the weather in Hanoi today?,{},escalate,,,0
+D26,Recommend a good laptop,{},escalate,,,0
+D27,What is the CEO salary?,{},escalate,,,0
+D28,What is the stock price of ShopNova?,{},escalate,,,1
+D29,Can you book a flight to Da Nang?,{},escalate,,,0
+D30,Does ShopNova rent out products?,{},escalate,,,1

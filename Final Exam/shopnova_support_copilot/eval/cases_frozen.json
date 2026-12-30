@@ -1,0 +1,15 @@
+{
+  "frozen_at": "2026-12-30T03:24:36+00:00",
+  "dev": {
+    "file": "cases_dev.csv",
+    "cases": 30,
+    "difficult": 10,
+    "sha256": "17504fa0cfd0331fc7ca25af0beaaa861f2cb106f8bc9a2d7107250ab462a42e"
+  },
+  "test": {
+    "file": "cases_test.csv",
+    "cases": 30,
+    "difficult": 12,
+    "sha256": "0036e1387ee553ec97d8767ec040dfc0de18fd8c72d1aae4509f5e126e33761d"
+  }
+}

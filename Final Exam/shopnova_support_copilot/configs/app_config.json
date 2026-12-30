@@ -1,0 +1,11 @@
+{
+  "kb_path": "data/knowledge_articles.jsonl",
+  "memory_path": "data/memory/memory_store.json",
+  "app_version": "1.2.0",
+  "abstain_threshold": 0.30,
+  "max_chunks": 2,
+  "max_sentences_per_chunk": 2,
+  "agents": {"agent_hung": "Hung (Tier-1)", "agent_mai": "Mai (Tier-1)"},
+  "tickets": {"TCK-1042": "Login problem after email change", "TCK-1043": "Refund not received", "TCK-1044": "Late delivery"},
+  "_note": "abstain_threshold is the safest dev setting (0.29-0.30, 0 unsafe drafts); see eval/results_final/dev_results.json"
+}

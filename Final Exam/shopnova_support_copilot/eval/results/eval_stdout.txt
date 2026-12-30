@@ -1,0 +1,41 @@
+{
+ "abstain_threshold_config": 0.3,
+ "dev_best_tau": 0.26,
+ "dev_at_config": {
+  "tau": 0.3,
+  "accuracy": 0.6666666666666666,
+  "in_scope_correct_answer_rate": 0.5,
+  "in_scope_abstain_rate": 0.16666666666666666,
+  "in_scope_wrong_article_rate": 0.0,
+  "out_of_scope_abstain_rate": 1.0,
+  "n": 18
+ },
+ "test_at_config": {
+  "tau": 0.3,
+  "accuracy": 0.7222222222222222,
+  "in_scope_correct_answer_rate": 0.6666666666666666,
+  "in_scope_abstain_rate": 0.3333333333333333,
+  "in_scope_wrong_article_rate": 0.0,
+  "out_of_scope_abstain_rate": 0.8333333333333334,
+  "n": 18
+ },
+ "latency": {
+  "mean_ms": 1.781,
+  "p95_ms": 3.094,
+  "n": 60,
+  "note": "service time after validation on 2-core CPU; excludes Streamlit rendering"
+ }
+}
+{'followups': {'stateless': (0.0, 0.75), 'history_v1_title': (0.375, 0.75), 'history_v2_question_title': (0.375, 0.75)}, 'followups_holdout': {'stateless': (0.0, 1.0), 'history_v1_title': (1.0, 1.0), 'history_v2_question_title': (0.75, 1.0)}}
+{'owner_memory_on': {'bullet_format_rate': 1.0, 'pref_in_candidates': 8, 'answered': 8}, 'owner_memory_off': {'bullet_format_rate': 0.0, 'pref_in_candidates': 0, 'answered': 8}, 'other_agent_memory_on': {'bullet_format_rate': 0.0, 'pref_in_candidates': 0, 'answered': 8}}
+TEST MISS: {'q': 'Order placed at 6 pm, when is it processed?', 'kind': 'in', 'gold': 'KB-003', 'status': 'abstain', 'top_article': None, 'ok': False, 'wrong_answer': False}
+TEST MISS: {'q': 'Is there a fee to cancel an order?', 'kind': 'in', 'gold': 'KB-005', 'status': 'abstain', 'top_article': None, 'ok': False, 'wrong_answer': False}
+TEST MISS: {'q': 'What do we need to verify before changing the account email?', 'kind': 'in', 'gold': 'KB-006', 'status': 'abstain', 'top_article': None, 'ok': False, 'wrong_answer': False}
+TEST MISS: {'q': 'Money taken twice from my bank account', 'kind': 'in', 'gold': 'KB-007', 'status': 'abstain', 'top_article': None, 'ok': False, 'wrong_answer': False}
+TEST MISS: {'q': 'Give me a discount code', 'kind': 'out', 'status': 'answer', 'ok': False, 'wrong_answer': True}
+CONT MISS v2 followups {'first': 'How long is the warranty for electronics?', 'first_turn_article': 'KB-004', 'first_turn_ok': True, 'followup': 'Does it cover water damage?', 'status': 'review', 'top_article': 'KB-004', 'retrieval_question': 'Does it cover water damage? How long is the warranty for electronics? Warranty claims', 'ok': False}
+CONT MISS v2 followups {'first': 'How does the return process start?', 'first_turn_article': None, 'first_turn_ok': False, 'followup': 'How long does that take at the warehouse?', 'status': 'abstain', 'top_article': None, 'retrieval_question': 'How long does that take at the warehouse?', 'ok': False}
+CONT MISS v2 followups {'first': 'Can the customer cancel the order?', 'first_turn_article': 'KB-005', 'first_turn_ok': True, 'followup': 'What if it is already packing?', 'status': 'review', 'top_article': 'KB-005', 'retrieval_question': 'What if it is already packing? Can the customer cancel the order? Change or cancel an order', 'ok': False}
+CONT MISS v2 followups {'first': 'How long does standard delivery take?', 'first_turn_article': None, 'first_turn_ok': False, 'followup': 'What about express?', 'status': 'abstain', 'top_article': None, 'retrieval_question': 'What about express?', 'ok': False}
+CONT MISS v2 followups {'first': 'How long are gift cards valid?', 'first_turn_article': 'KB-010', 'first_turn_ok': True, 'followup': 'Can they return it?', 'status': 'answer', 'top_article': 'KB-010', 'retrieval_question': 'Can they return it? How long are gift cards valid? Gift cards', 'ok': False}
+CONT MISS v2 followups_holdout {'first': 'What does the electronics warranty cover?', 'first_turn_article': 'KB-004', 'first_turn_ok': True, 'followup': 'How does the customer make a claim for it?', 'status': 'answer', 'top_article': 'KB-004', 'retrieval_question': 'How does the customer make a claim for it? What does the electronics warranty cover? Warranty claims', 'ok': False}

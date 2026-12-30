@@ -1,0 +1,15 @@
+{
+  "frozen_at": "2026-12-30T04:24:18+00:00",
+  "vi_dev": {
+    "file": "cases_vi_dev.csv",
+    "cases": 22,
+    "difficult": 7,
+    "sha256": "040ecf1ac40f5cc3fc5bf13638901506011b40dfd642cfb73f028ca6beb53bb5"
+  },
+  "vi_test": {
+    "file": "cases_vi_test.csv",
+    "cases": 24,
+    "difficult": 10,
+    "sha256": "fbc62c876e9ac2d4a71a5777b8c7b3caa65794baa690173b86520a05fa7a186a"
+  }
+}
