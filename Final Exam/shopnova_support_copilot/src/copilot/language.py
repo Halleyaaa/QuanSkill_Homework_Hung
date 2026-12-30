@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from .policy_checks import FACT_LABEL, FACT_OPTIONS
+from .schemas import clean_text
 from .vietnamese import is_vietnamese, to_english
 
 LANGUAGES = {"en": "English", "vi": "Tiếng Việt"}
@@ -65,13 +66,14 @@ UI = {  # key: (English, Vietnamese)
                  "Database không phản hồi. Chưa có gì được lưu. Hãy thử lại sau giây lát."),
     "untested": ("Policies changed since the last test: {ids}. Check drafts with extra care.",
                  "Chính sách đã thay đổi so với lần kiểm tra gần nhất: {ids}. Hãy kiểm tra bản nháp thật kỹ."),
+    "dark_mode": ("Dark mode", "Nền tối"),
     "display_language": ("Display language", "Ngôn ngữ hiển thị"),
     "question_language": ("Question language", "Ngôn ngữ câu hỏi"),
     "auto": ("Detect automatically", "Tự nhận diện"),
     "question_language_help": ("Which language to search in. Vietnamese works with or without accents.",
                                "Tìm theo ngôn ngữ nào. Tiếng Việt có dấu hoặc không dấu đều được."),
     "ticket": ("Ticket", "Ticket"),
-    "clear": ("Clear this ticket's questions", "Xóa các câu hỏi của ticket này"),
+    "clear": ("Clear this ticket's questions", "Xóa câu hỏi của ticket"),
     "version": ("Version {v} · {n} fictional policies", "Phiên bản {v} · {n} chính sách giả lập"),
     "help_title": ("New here? How it works", "Mới dùng lần đầu? Xem cách dùng"),
     "help_steps": ("1. Describe what the customer wants, in English or Vietnamese.\n"
@@ -165,8 +167,8 @@ MESSAGE_VI = {
     "Please enter a question.": "Hãy nhập câu hỏi.",
     "The question is too long for this application.": "Câu hỏi quá dài.",
     "The selected article is not available.": "Chính sách đã chọn không có sẵn.",
-    "Please remove the card number or one-time code. Agents must never collect them (KB-006, KB-007); the copilot does not "
-    "process them.": "Hãy bỏ số thẻ hoặc mã dùng một lần. Nhân viên không được thu thập các thông tin này (KB-006, KB-007) và "
+    "Please remove the card number, password or one-time code. Agents must never collect them (KB-006, KB-007); the copilot does not "
+    "process them.": "Hãy bỏ số thẻ, mật khẩu hoặc mã dùng một lần. Nhân viên không được thu thập các thông tin này (KB-006, KB-007) và "
                      "ứng dụng không xử lý chúng.",
     "This looks like a follow-up, but there is no earlier topic in this conversation. Please name the topic (e.g. refund, "
     "delivery).": "Đây có vẻ là câu hỏi tiếp theo nhưng chưa có chủ đề nào trước đó. Hãy nêu rõ chủ đề, ví dụ hoàn tiền hoặc giao hàng.",
@@ -178,6 +180,7 @@ MESSAGE_VI = {
     "Current conversation only; not persisted": "Chỉ dùng trong cuộc trò chuyện này, không lưu lại.",
     "Not saved: contains a payment card number": "Không lưu: có số thẻ thanh toán.",
     "Not saved: contains a email address": "Không lưu: có địa chỉ email.",
+    "Not saved: contains a national ID number": "Không lưu: có số căn cước.",
     "Not saved: contains a phone number": "Không lưu: có số điện thoại.",
     "Not saved: contains a credential or one-time code": "Không lưu: có mật khẩu hoặc mã dùng một lần.",
 }
@@ -185,6 +188,7 @@ MESSAGE_VI = {
 
 def question_for_search(question: str, language: str = "auto") -> str:
     """English keywords for the service. English text is passed on unchanged."""
+    question = clean_text(question)
     use_vi = language == "vi" or (language == "auto" and is_vietnamese(question))
     return to_english(question) if use_vi and question.strip() else question
 

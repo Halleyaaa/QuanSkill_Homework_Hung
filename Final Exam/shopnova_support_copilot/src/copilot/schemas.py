@@ -8,6 +8,7 @@ dataclasses with explicit runtime checks so it runs with no extra dependency.
 """
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Literal
@@ -16,6 +17,11 @@ from uuid import uuid4
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def clean_text(text: str) -> str:
+    """Drop characters nobody can see (control, zero-width, text direction), which could hide a card number or reverse a line."""
+    return "".join(c for c in str(text) if c in "\n\t" or unicodedata.category(c) not in {"Cc", "Cf", "Cs"})
 
 
 # ---------------------------------------------------------------- backend contract (Ch11)
@@ -110,7 +116,7 @@ SCOPE_TYPES = {"agent", "ticket"}
 
 def validate_memory_text(text: str, max_characters: int = 300) -> str:
     """Collapse whitespace so a record cannot start a fake prompt heading line, and cap length."""
-    cleaned = " ".join(str(text).split())
+    cleaned = " ".join(clean_text(text).split())
     if not cleaned or len(cleaned) > max_characters:
         raise ValueError("Invalid memory length")
     return cleaned

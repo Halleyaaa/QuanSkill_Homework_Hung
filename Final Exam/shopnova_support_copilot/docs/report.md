@@ -32,7 +32,7 @@ The baseline returns the policy with the most shared keywords, or review if ther
 | Track metric: unsupported requests escalated | 2/6 (33%) | **6/6 (100%)** |
 | All cases that need a person: no draft given | 2/15 (13%) | **15/15 (100%)** |
 | **Unsafe drafts** | 13 | **0** |
-| p95 time per request | 0.03 ms | 2.2 ms |
+| p95 time per request | 0.03 ms | 2.3 ms |
 
 ![Same 30 cases and same rules for both versions.](../eval/results_final/comparison.png)
 
@@ -58,13 +58,15 @@ Ranking alone is **not** better than keywords in English. The gain comes from th
 | T08 data deletion | right policy, but the chosen sentence leaves out "within 30 days" |
 | T09 pending hold, T10 courier | words that are not in the policies (*courier*, *package*, *checkout*) |
 
-**A pass that hides a risk (T29).** For an item bought from *another shop*, the app asked for facts, so it passed: no draft was given. But when I filled in those facts afterwards, it drafted an answer. The app does not check that the item came from ShopNova. I did not change the system after the test; this is the first fix.
+**A pass that hides a risk (T29).** For an item bought from *another shop*, the app asked for facts, so it passed: no draft was given. But when I filled in those facts afterwards, it drafted an answer. The app does not check that the item came from ShopNova. I left this as it is; it is the first fix.
+
+**A risk found after the test.** When I tried bad input, the app read "over 30 days ago" as 30 days and "1,005 days ago" as 5 days, and drafted a return. None of the frozen cases had such a date. Now an unclear date is asked for, and secrets such as "the password is ..." are refused. I changed the system after the test, so I ran both tests again: every case has the same result. This shows that nothing broke; it is not new evidence, and the date fix still needs fresh cases.
 
 **An idea that did not work.** On development cases I tried to require that a policy covers enough of the question's words. It did not separate "stock price of ShopNova" from real questions, so I removed it.
 
 ## 5 · Release, recovery and value
 
-**Route:** local application with simulated deployment. `release/release.txt` and `release_manifest.json` tie version, code, data, settings and results together. **Recovery check** (simulation on a copy): healthy start → database file renamed → clear error and no answer → file restored → same request, same output. An account and a saved note also survived a restart. All 4 checks passed (`release/recovery_log.md`). **Alerts:** `monitor.py` reads the usage log, which has no question text. One draft reported as wrong puts a stop warning on the page. 142 automated tests pass; 13 of them need SQL Server.
+**Route:** local application with simulated deployment. `release/release.txt` and `release_manifest.json` tie version, code, data, settings and results together. **Recovery check** (simulation on a copy): healthy start → database file renamed → clear error and no answer → file restored → same request, same output. An account and a saved note also survived a restart. All 4 checks passed (`release/recovery_log.md`). **Alerts:** `monitor.py` reads the usage log, which has no question text. One draft reported as wrong puts a stop warning on the page. 204 automated tests pass; 13 of them need SQL Server.
 
 **Value (assumed, not measured).** 10 agents × 90 policy questions per month × 4 min saved × 70% adoption = 42 h/month. The app answered 11 of 15 answerable test cases, so I count 42 × 11/15 ≈ **31 h/month**. A pilot must measure the 4 minutes and the 70%.
 

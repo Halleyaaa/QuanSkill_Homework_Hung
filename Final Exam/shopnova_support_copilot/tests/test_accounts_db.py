@@ -224,3 +224,13 @@ def test_empty_sign_in_asks_for_the_fields():
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
     next(b for b in at.button if b.label == "Sign in").click().run()
     assert at.error[0].value == "Please fill in every field."
+
+
+def test_light_dark_switch_is_on_every_page_and_has_its_menu():
+    """The switch presses Streamlit's own theme menu, which exists only with two themes and outside "minimal" mode."""
+    import tomllib
+    cfg = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
+    assert cfg["client"]["toolbarMode"] != "minimal" and cfg["theme"]["light"] and cfg["theme"]["dark"]
+    for lang, label in (("en", "Dark mode"), ("vi", "Nền tối")):
+        at = _page(lang, user=None)
+        assert not at.exception and [json.loads(e.proto.json) for e in at.main if e.type == "bidi_component"] == [{"label": label}]

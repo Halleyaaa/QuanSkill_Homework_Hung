@@ -55,12 +55,12 @@ health check fails, because the test results no longer describe the policies in 
 | the same with 30 days, unused, regular item | **answer**: KB-001 draft, 3 conditions met |
 | the same with 31 days | **review**: a person must decide |
 | "Can the customer pay in monthly instalments?" | **abstain**: no policy covers it |
-| "Customer card is 4111 1111 1111 1111, refund?" (a fake test number) | **invalid**: card numbers are refused |
+| "Customer card is 4111 1111 1111 1111, refund?" (a fake test number) | **invalid**: card numbers, passwords and one-time codes are refused |
 
 ## Check it
 
 ```bash
-python -m pytest -q tests                  # 142 tests, 13 of them only with SQL Server
+python -m pytest -q tests                  # 204 tests, 13 of them only with SQL Server
 python eval/run_final_eval.py dev          # threshold sweep on development cases
 python eval/run_final_eval.py test         # baseline vs candidate on the frozen test cases
 python eval/run_vi_eval.py test            # the same comparison on 24 Vietnamese cases
@@ -105,7 +105,8 @@ src/copilot/                   W9–W10 modules + policy_checks.py (conditions) 
                                + monitoring.py (usage log and alerts)
                                + chat.py (chatbot replies and ready-made questions)
                                + database.py, storage.py, accounts.py, auth_page.py (database, accounts, sign-in pages)
-tests/                         142 deterministic tests (Ch11, Ch12, C1, languages, accounts, database, pages, chatbot)
+                               + look.py, theme_toggle.py (colours of the page, light/dark switch; fonts come from Google Fonts)
+tests/                         204 deterministic tests (Ch11, Ch12, C1, languages, accounts, database, pages, chatbot, bad input)
 eval/                          cases_dev.csv, cases_test.csv, cases_frozen.json, run_final_eval.py
 eval/results_final/            results.csv (every case, both versions), test_results.json, test_runs.log, chart
 eval/run_eval.py, results/     W10 evaluation, re-run on the 20 policies as a regression check

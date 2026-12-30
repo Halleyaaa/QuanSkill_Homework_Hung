@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .schemas import MemoryRecord, MemoryWriteDecision, validate_memory_text
+from .schemas import MemoryRecord, MemoryWriteDecision, clean_text, validate_memory_text
 
 # ------------------------------------------------------------------ JSON store (single writer, teaching)
 TIME_KEYS = ("created_at", "updated_at", "expires_at")
@@ -95,16 +95,28 @@ class JSONMemoryStore:
 
 
 # ------------------------------------------------------------------ conservative write policy
-CARD = re.compile(r"\b(?:\d[ -]?){13,19}\b")
+CARD = re.compile(r"\b(?:\d[ -]?){13,19}\b|"                                      # or in groups, whatever stands between them
+                  r"(?<!\d)(?:(?:\d{4}[\W_]{1,3}){3}\d{1,7}|\d{4}[\W_]{1,3}\d{6}[\W_]{1,3}\d{5})(?!\d)")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
-PHONE = re.compile(r"(?:\+?84|0)\d{9,10}\b")
-SECRET = re.compile(r"\b(password|passcode|otp|one-time code|cvv|pin)\s*(is|:|=)", re.I)
+PHONE = re.compile(r"(?:\+?84|0)\d{9,10}\b|"
+                   r"(?<!\d)(?:\+?84[\s.-]?(?:\(?0\)?)?|\(?0)\d{2,3}\)?[\s.-]?\d{3}[\s.-]?\d{3,4}(?!\d)")
+NATIONAL_ID = re.compile(r"(?<!\d)0\d{11}(?!\d)")
+_SECRET_NAME = r"(?:password|passcode|otp|one-time code|cvv|mật khẩu|mat khau|mã xác nhận|mã xác minh|ma xac nhan|ma xac minh)"
+SECRET = re.compile(rf"\b(?:{_SECRET_NAME}|pin)\s*(?:\b(?:is|là|la)\b|:|=)|"                  # "password is ...", "mật khẩu là ..."
+                    rf"\b{_SECRET_NAME}\s+(?=\S*\d)\S{{4,}}|\bpin\s+\d{{4,6}}\b(?!\s*mah)", re.I)   # "password hunter2"
+# In a question, "the password is wrong" is normal, so the value itself must look like a secret.
+SECRET_VALUE = re.compile(rf"\b{_SECRET_NAME}\s*(?:(?:\b(?:is|là|la)\b|:|=)\s*)?(?=\S*\d)[^\s,;]{{3,}}|"
+                          r"\b(?:otp|one-time code|cvv)\b\D{0,12}\d{3,8}\b|\b(?:otp|one-time code)\b\D{0,40}\b\d{6}\b|"
+                          r"\b\d{6}\b\D{0,40}\b(?:otp|one-time code)\b", re.I)
 
 
 def find_sensitive(text: str) -> str | None:
     """Very small detector for the support domain. It is a guard rail, not a complete PII scanner."""
+    text = clean_text(text)
     if CARD.search(text):
         return "payment card number"
+    if NATIONAL_ID.search(text):
+        return "national ID number"
     if EMAIL.search(text):
         return "email address"
     if PHONE.search(text):

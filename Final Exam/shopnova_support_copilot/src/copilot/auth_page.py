@@ -31,8 +31,9 @@ def _fields(t, *names) -> dict:
     kinds = {"password": {"type": "password", "autocomplete": "current-password"},
              "new_password": {"type": "password", "autocomplete": "new-password"},
              "repeat": {"type": "password", "autocomplete": "new-password"},
-             "username": {"autocomplete": "username"}, "login": {"autocomplete": "username"}, "email": {"autocomplete": "email"},
-             "full_name": {"autocomplete": "name"}, "code": {"autocomplete": "off", "placeholder": "XXXX-XXXX-XXXX-XXXX"}}
+             "username": {"autocomplete": "username", "max_chars": 30}, "login": {"autocomplete": "username", "max_chars": 254},
+             "email": {"autocomplete": "email", "max_chars": 254},
+             "full_name": {"autocomplete": "name", "max_chars": 80}, "code": {"autocomplete": "off", "max_chars": 40, "placeholder": "XXXX-XXXX-XXXX-XXXX"}}
     helps = {"username": "help_username", "email": "help_email", "new_password": "help_password", "code": "help_code"}
     return {n: st.text_input(t(f"f_{n}"), key=f"auth_{n}", help=t(helps[n]) if n in helps else None, **kinds[n]) for n in names}
 
@@ -66,8 +67,7 @@ def show(t, accounts: Accounts) -> None:
         else:
             st.rerun()
     if view == "sign_in":
-        left, right = st.columns(2)
-        left.button(t("to_register"), key="to_register", on_click=_go, args=("register",), width="stretch")
-        right.button(t("to_forgot"), key="to_forgot", on_click=_go, args=("forgot",), width="stretch")
+        st.button(t("to_forgot"), key="to_forgot", on_click=_go, args=("forgot",), type="tertiary")         # looks like a link
+        st.button(t("to_register"), key="to_register", on_click=_go, args=("register",), width="stretch")
     else:
         st.button(t("to_sign_in"), key="to_sign_in", on_click=_go, args=("sign_in",), width="stretch")

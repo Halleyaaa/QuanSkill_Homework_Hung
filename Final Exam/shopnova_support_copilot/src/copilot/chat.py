@@ -21,7 +21,7 @@ def reply_details(text: str, missing: set[str]) -> dict:
     for name, word in EVENT_WORD.items():
         if name in missing and name not in facts:
             # "10 days" is taken as "received 10 days ago" only when it stands alone, so "over 30 days" is not misread
-            parts = [f"{word} {p.strip()} ago" for p in re.split(r"[,.;]", text) if SHORT_TIME.fullmatch(p.strip())]
+            parts = [f"{word} {p.strip()} ago" for p in re.split(r"[,.;](?!\d)", text) if SHORT_TIME.fullmatch(p.strip())]
             for candidate in [f"{word} {text}", *parts]:
                 if name in (found := extract_facts(candidate)):
                     facts[name] = found[name]

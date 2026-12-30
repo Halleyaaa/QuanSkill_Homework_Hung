@@ -13,6 +13,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from .database import Database, DuplicateError, utc_text, utc_time
+from .schemas import clean_text
 
 MAX_TRIES = 5
 LOCK_MINUTES = 15
@@ -59,7 +60,7 @@ class Accounts:
 
     def register(self, username: str, full_name: str, email: str, password: str, repeat: str) -> str:
         """Create the account and return the recovery code. It cannot be shown again."""
-        username, full_name, email = username.strip().lower(), " ".join(full_name.split()), email.strip().lower()
+        username, full_name, email = username.strip().lower(), " ".join(clean_text(full_name).split()), email.strip().lower()
         if not USERNAME.fullmatch(username):
             raise AccountError("err_username")
         if not 1 <= len(full_name) <= 80:
