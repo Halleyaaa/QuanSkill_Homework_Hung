@@ -1,7 +1,7 @@
-Version: v1.2.0 (candidate hash 1fb788e2628fd111)
+Version: v1.3.0 (candidate hash 8e018d15b401b1af)
 Route: local application, simulated deployment, no cloud
-Code: app.py, src/copilot/, eval/run_final_eval.py
-Data: data/knowledge_articles.jsonl (20 fictional policies, policy set final-v1.0)
+Code: app.py, src/copilot/, db/, eval/run_final_eval.py
+Data: data/knowledge_articles.jsonl (20 fictional policies, policy set final-v1.0), copied to the database by db/setup_db.py
 Method: TF-IDF (word 1-2 grams, mean of paragraph and best-sentence cosine) + rule checks on policy conditions; no LLM, no random seed
 Settings: abstention threshold 0.3, up to 2 passages, up to 2 sentences each
 Evaluation: eval/cases_test.csv (30 held-out cases, 12 difficult), eval/results_final/results.csv

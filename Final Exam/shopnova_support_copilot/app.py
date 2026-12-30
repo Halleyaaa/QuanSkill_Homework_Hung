@@ -1,9 +1,11 @@
 """ShopNova Support Copilot — thin Streamlit page (Chapter 11) with controlled memory (Chapter 12)
-and case checks against policy conditions (final exam, project C1). English and Vietnamese.
+and case checks against policy conditions (final exam, project C1). Accounts, policies and notes are in a database. English and Vietnamese.
 
 Run:  python -m streamlit run app.py
-The page only renders and collects input; all product rules live in src/copilot/service.py.
+Pages: Question (form), Answer (latest result), Chatbot, Notes. They only render and collect input; all product rules live in
+src/copilot/service.py. Question and Chatbot share one conversation per ticket.
 """
+import json
 import logging
 import sys
 from pathlib import Path
@@ -13,36 +15,56 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from copilot.factory import artifact_version, build_service, load_config  # noqa: E402
+from copilot import auth_page  # noqa: E402
+from copilot.chat import load_golden, next_request, pending_from  # noqa: E402
+from copilot.accounts import Accounts  # noqa: E402
+from copilot.database import Database, DatabaseError  # noqa: E402
+from copilot.factory import ROOT as PROJECT, build_service, load_config  # noqa: E402
+from copilot.kb_backend import load_policies  # noqa: E402
 from copilot.language import LANGUAGES, Display, question_for_search  # noqa: E402
 from copilot.memory import save_explicit_memory, write_policy  # noqa: E402
 from copilot.monitoring import load_events, open_reports, record, record_request  # noqa: E402
 from copilot.policy_checks import FACT_OPTIONS  # noqa: E402
 from copilot.schemas import ConversationTurn  # noqa: E402
+from copilot.storage import SQLMemoryStore, differences, load_policies_from_db, load_tickets  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 st.set_page_config(page_title="ShopNova Support Copilot", layout="centered")
 
 
 @st.cache_resource(max_entries=1, show_spinner="Loading policies...")
-def get_service(version: str):
-    return build_service()
+def get_service(policies_json: str, config: str, database: str):
+    """Rebuilt only when a policy, the configuration or the database changes."""
+    return build_service(policies=json.loads(policies_json), store=SQLMemoryStore(Database(json.loads(database))))
 
 
+# Streamlit can forget a menu choice when the page changes, so the language and the ticket are remembered here.
+KEPT = ("ui_lang", "question_lang", "ticket_id")
+for name, value in st.session_state.get("kept_choices", {}).items():
+    if name not in st.session_state:
+        st.session_state[name] = value
 # The language is kept in the address (?lang=vi), so it survives a reload and can be shared as a link.
 if "ui_lang" not in st.session_state:
     st.session_state.ui_lang = st.query_params.get("lang") if st.query_params.get("lang") in LANGUAGES else "en"
 t = Display(st.session_state.ui_lang)
 # Streamlit shows notifications at the top right; this app shows them at the bottom right.
-st.html("<style>[data-testid='stToastContainer']{top:auto !important;bottom:1.5rem !important;right:1.5rem !important;}</style>")
+st.html("<style>[data-testid='stToastContainer']{top:auto !important;bottom:1.5rem !important;right:1.5rem !important;}"
+        # above the chat box, so the notification does not cover its send button
+        "body:has([data-testid='stChatInput']) [data-testid='stToastContainer']{bottom:8rem !important;}</style>")
 
 try:
     CFG = load_config()
-    service = get_service(artifact_version())
+    db = Database.open()
+    policies, translations = load_policies_from_db(db)
+    tickets = load_tickets(db)
+    if not policies or not tickets:
+        raise DatabaseError("The database has no policies or tickets")
+    service = get_service(json.dumps(policies), json.dumps(CFG), json.dumps(db.config))
 except Exception as exc:  # startup guard: a clear message instead of a stack trace
     logging.getLogger("shopnova.ui").warning("Startup failed: %s", type(exc).__name__)
     st.error(t("unavailable"))
     st.stop()
+t = Display(st.session_state.ui_lang, translations)
 
 store = service.memory_store
 NOTE_TYPES = {"preference": "preference", "troubleshooting_attempt": "troubleshooting_attempt",
@@ -53,10 +75,6 @@ EMPTY_FORM = {"question_box": "", **{k: None for k in FORM_KEYS.values()}}
 KNOWN = {"item_condition": "unused", "item_type": "regular"}
 EXAMPLES = [("ex_30", "ex_sweater", {**KNOWN, "days_since_delivery": 30}), ("ex_31", "ex_sweater", {**KNOWN, "days_since_delivery": 31}),
             ("ex_missing", "ex_sweater", {}), ("ex_none", "ex_instalments", {})]
-
-
-def remember_language():
-    st.query_params["lang"] = st.session_state.ui_lang
 
 
 def run_example(text: str, example_facts: dict):
@@ -81,12 +99,12 @@ def show_policy(d):
 
 
 def report_wrong(request_id: str):
-    record("wrong_draft", request_id)
-    st.session_state.toast = ("toast_reported", ":material/flag:")
+    saved = record("wrong_draft", request_id, username=st.session_state.user["username"])
+    st.session_state.toast = ("toast_reported", ":material/flag:") if saved else ("db_error", ":material/error:")
 
 
-def show_result(d):
-    """One result: what to do, the draft if there is one, the conditions, the exceptions and the source."""
+def show_reply(d):
+    """What to do, and the draft if there is one."""
     if d.status == "answer":
         st.success(t("draft"))
         st.markdown(t.policy_text(d.answer))
@@ -98,6 +116,10 @@ def show_result(d):
         st.info(f"{t('abstain')} {t.message(d)}")
     for note in d.notes:
         st.caption(note)
+
+
+def show_evidence(d):
+    """The conditions, the exceptions and the source."""
     if d.checks:
         conditions = [t.condition(c["text"]) for c in d.checks]
         st.table({t("col_condition"): [c[0].upper() + c[1:] for c in conditions],
@@ -111,132 +133,169 @@ def show_result(d):
         st.caption(f"{t('followup')}: {', '.join(d.trace['carried_topics'])}")
 
 
-# ------------------------------------------------------------------ sidebar: trusted identity only
-with st.sidebar:
-    agent_id = st.selectbox(t("signed_in"), list(CFG["agents"]),
-                            format_func=lambda a: CFG["agents"][a], key="agent_id")
-    ticket_id = st.selectbox(t("ticket"), list(CFG["tickets"]),
-                             format_func=lambda t: f"{t} · {CFG['tickets'][t]}", key="ticket_id")
-    if st.button(t("clear"), key="clear_conv"):
-        st.session_state.setdefault("conversations", {}).pop((agent_id, ticket_id), None)
-        st.session_state.pop("last_feedback", None)
-        st.rerun()
-    st.caption(t("version", v=CFG["app_version"], n=len(service.policies)))
-
-# ------------------------------------------------------------------ main page
-left, right = st.columns([5, 1], vertical_alignment="center")
-with right.popover(st.session_state.ui_lang.upper(), icon=":material/language:", help=t("display_language")):
-    st.radio(t("display_language"), list(LANGUAGES), key="ui_lang", format_func=LANGUAGES.get, on_change=remember_language)
-    st.radio(t("question_language"), ["auto", *LANGUAGES], key="question_lang", help=t("question_language_help"),
-             format_func=lambda v: t("auto") if v == "auto" else LANGUAGES[v])
-left.title("ShopNova Support Copilot")
-st.markdown(t("intro"))
-if "toast" in st.session_state:                         # set by the previous run, just before the page was redrawn
-    message, icon = st.session_state.pop("toast")
-    st.toast(t(message), icon=icon)
-
-reported = open_reports(load_events())
-if reported:
-    st.error(t("stop", ids=", ".join(reported)))
-
-conversations = st.session_state.setdefault("conversations", {})
-turns: list[ConversationTurn] = conversations.setdefault((agent_id, ticket_id), [])
-details = st.session_state.setdefault("details", {})        # turn_id -> response (sources, notes, trace)
-latest = details.get(turns[-1].turn_id) if turns else None
-missing = {c["fact"] for c in latest.checks if c["state"] == "missing"} if latest else set()
-
-with st.expander(t("help_title"), expanded=not turns):
-    st.markdown(t("help_steps"))
-    st.markdown(f"**{t('try')}**")
-    for col, (label, text, example_facts) in zip(st.columns(len(EXAMPLES)), EXAMPLES):
-        col.button(t(label), key=label, on_click=run_example, args=(t(text), example_facts), width="stretch")
-
-# Values for the next form (cleared after a result, kept while a detail is missing) must be set before the widgets exist.
-for key, value in st.session_state.pop("next_form", {}).items():
-    st.session_state[key] = value
-
-
-def days(col, name, hint):
-    return col.number_input(t.fact(name), 0, 3650, None, 1, key=FORM_KEYS[name], placeholder=t("unknown"), help=hint)
-
-
-def choice(col, name, hint):
-    return col.selectbox(t.fact(name), [None] + list(FACT_OPTIONS[name]), key=FORM_KEYS[name], help=hint,
-                         placeholder=t("unknown"),
-                         format_func=lambda v: t("unknown") if v is None else t.option(name, v))
-
-
-with st.form("ask_form"):
-    question = st.text_area(t("question"), height=80, key="question_box",
-                            placeholder=t("question_example"))
-    c1, c2, c3 = st.columns(3)
-    facts = {"days_since_delivery": days(c1, "days_since_delivery", t("help_delivery")),
-             "item_condition": choice(c2, "item_condition", t("help_condition")),
-             "item_type": choice(c3, "item_type", t("help_type"))}
-    with st.expander(t("more"), expanded=bool(missing & {"days_since_purchase", "order_status"})):
-        c1, c2 = st.columns(2)
-        facts["days_since_purchase"] = days(c1, "days_since_purchase", t("help_purchase"))
-        facts["order_status"] = choice(c2, "order_status", t("help_order"))
-        catalog = service.article_catalog
-        scope = st.selectbox(t("policy"), [None] + sorted(catalog), help=t("help_policy"),
-                             format_func=lambda a: t("all_policies") if a is None else f"{a} · {t.title(catalog[a])}")
-    submitted = st.form_submit_button(t("submit"), type="primary")
-
-if submitted or st.session_state.pop("auto_submit", False):
+# ------------------------------------------------------------------ asking, shared by the Question page and the chatbot
+def ask(typed: str, search_text: str, facts: dict, scope: str | None = None):
+    """Send one question. A usable result joins the conversation of this ticket; a refused one is only shown, never kept."""
     with st.spinner(t("checking")):
-        search_text = question_for_search(question, st.session_state.question_lang)
         r = service.ask(search_text, article_id=scope, history=turns, agent_id=agent_id, ticket_id=ticket_id,
-                        memory_enabled=st.session_state.get("memory_enabled", True), facts=facts)
-    record_request(r)
+                        memory_enabled=st.session_state.get("use_notes", True), facts=facts)
+    record_request(r, agent_id)
     st.session_state.last_feedback = None
     if r.status in {"answer", "review", "abstain"}:
-        turns.append(ConversationTurn("user", question.strip()))
+        turns.append(ConversationTurn("user", typed))
         bot = ConversationTurn("assistant", r.answer or r.message, source_ids=r.trace.get("rag_chunk_ids", []),
                                topic_ids=r.trace.get("topic_ids", []))
         turns.append(bot)
         details[bot.turn_id] = r
-        if search_text != question:
-            r.trace["question_as_typed"] = question.strip()
+        if search_text != typed:
+            r.trace["question_as_typed"] = typed
+        st.session_state.setdefault("pending", {})[bot.turn_id] = pending_from(r, facts)
         st.session_state.toast = ("toast_sent", ":material/check_circle:")
-        if r.review_kind != "clarify":                  # keep the question and details only while one is missing
-            st.session_state.next_form = dict(EMPTY_FORM)
-        st.rerun()
     else:
         st.session_state.last_feedback = r
-        invalid = r.status == "invalid"
-        st.toast(t("toast_not_sent" if invalid else "toast_error"), icon=":material/error:")
+        st.toast(t("toast_not_sent" if r.status == "invalid" else "toast_error"), icon=":material/error:")
+    return r
 
-fb = st.session_state.get("last_feedback")
-if fb is not None:
-    if fb.status == "invalid":
+
+def show_feedback():
+    fb = st.session_state.get("last_feedback")
+    if fb is not None and fb.status == "invalid":
         st.warning(t.text(fb.message))
-    else:
+    elif fb is not None:
         st.error(t.text(fb.message))
         st.caption(f"{t('request_id')}: {fb.request_id}")
-elif latest is not None:
+
+
+def show_report_button(d):
+    if d.status == "answer" and d.request_id not in reported:
+        st.button(t("report_wrong"), key="report_wrong", help=t("report_help"), on_click=report_wrong, args=(d.request_id,))
+
+
+def days(col, name, hint=None, key=None):
+    return col.number_input(t.fact(name), 0, 3650, None, 1, key=key or FORM_KEYS[name], placeholder=t("unknown"), help=hint)
+
+
+def choice(col, name, hint=None, key=None):
+    return col.selectbox(t.fact(name), [None] + list(FACT_OPTIONS[name]), key=key or FORM_KEYS[name], help=hint,
+                         placeholder=t("unknown"),
+                         format_func=lambda v: t("unknown") if v is None else t.option(name, v))
+
+
+# ------------------------------------------------------------------ pages
+def question_page():
+    st.markdown(t("intro"))
+    with st.expander(t("help_title"), expanded=not turns):
+        st.markdown(t("help_steps"))
+        st.markdown(f"**{t('try')}**")
+        for col, (label, text, example_facts) in zip(st.columns(len(EXAMPLES)), EXAMPLES):
+            col.button(t(label), key=label, on_click=run_example, args=(t(text), example_facts), width="stretch")
+    # Streamlit forgets the fields when another page opens. They come back only while a detail is missing.
+    for key, value in st.session_state.get("kept_form", {}).items():
+        if key not in st.session_state:
+            st.session_state[key] = value
+    with st.form("ask_form"):
+        question = st.text_area(t("question"), height=80, key="question_box", placeholder=t("question_example"))
+        c1, c2, c3 = st.columns(3)
+        facts = {"days_since_delivery": days(c1, "days_since_delivery", t("help_delivery")),
+                 "item_condition": choice(c2, "item_condition", t("help_condition")),
+                 "item_type": choice(c3, "item_type", t("help_type"))}
+        with st.expander(t("more"), expanded=bool(missing & {"days_since_purchase", "order_status"})):
+            c1, c2 = st.columns(2)
+            facts["days_since_purchase"] = days(c1, "days_since_purchase", t("help_purchase"))
+            facts["order_status"] = choice(c2, "order_status", t("help_order"))
+            catalog = service.article_catalog
+            scope = st.selectbox(t("policy"), [None] + sorted(catalog), help=t("help_policy"),
+                                 format_func=lambda a: t("all_policies") if a is None else f"{a} · {t.title(catalog[a])}")
+        submitted = st.form_submit_button(t("submit"), type="primary")
+    if submitted or st.session_state.pop("auto_submit", False):
+        r = ask(question.strip(), question_for_search(question, st.session_state.question_lang), facts, scope)
+        if st.session_state.last_feedback is None:
+            form = {"question_box": question, **{FORM_KEYS[k]: v for k, v in facts.items()}}
+            st.session_state.kept_form = form if r.review_kind == "clarify" else dict(EMPTY_FORM)
+            st.switch_page(ANSWER)
+    show_feedback()
+
+
+def answer_page():
+    if latest is None:
+        st.info(t("no_answer"))
+        if st.button(t("go_ask"), key="go_ask", type="primary"):
+            st.switch_page(QUESTION)
+        return
     st.subheader(turns[-2].text)
-    show_result(latest)
+    show_reply(latest)
+    show_evidence(latest)
     show_policy(latest)
-    if latest.status == "answer" and latest.request_id not in reported:
-        st.button(t("report_wrong"), key="report_wrong", help=t("report_help"), on_click=report_wrong, args=(latest.request_id,))
+    c1, c2 = st.columns(2)
+    if c1.button(t("add_details" if missing else "ask_new"), key="ask_new", type="primary", width="stretch"):
+        st.switch_page(QUESTION)
+    with c2:
+        show_report_button(latest)
     with st.expander(t("technical")):
         if "question_as_typed" in latest.trace:
             st.caption(f"{t('understood')}: {latest.trace['original_question']}")
         st.json(latest.trace, expanded=1)
+    if len(turns) > 2:
+        with st.expander(t("earlier", n=len(turns) // 2 - 1)):
+            for i in range(len(turns) - 4, -1, -2):
+                st.markdown(f"**{turns[i].text}**")
+                show_reply(details[turns[i + 1].turn_id])
+                show_evidence(details[turns[i + 1].turn_id])
+                st.divider()
 
-if len(turns) > 2:
-    with st.expander(t("earlier", n=len(turns) // 2 - 1)):
-        for i in range(len(turns) - 4, -1, -2):
-            st.markdown(f"**{turns[i].text}**")
-            show_result(details[turns[i + 1].turn_id])
-            st.divider()
 
-# ------------------------------------------------------------------ saved notes: explicit memory write (Ch12 §12.56)
-saved_notes = [(scope_type, m) for scope_type, scope_id in (("agent", agent_id), ("ticket", ticket_id))
-               for m in store.list_for_scope(scope_type, scope_id)]
-with st.expander(t("notes", n=len(saved_notes)), expanded="mem_feedback" in st.session_state):
+def ask_ready(text: str):
+    st.session_state.chat_ready = text
+
+
+def chat_page():
+    st.markdown(t("chat_intro"))
+    golden, lang = load_golden(), st.session_state.ui_lang
+    with st.expander(t("chat_ready"), expanded=not turns):
+        topic = st.selectbox(t("chat_topic"), list(golden["topics"]), key="chat_topic",
+                             format_func=lambda k: golden["topics"][k][0 if lang == "vi" else 1])
+        for c in golden["cases"]:
+            if c["id"].startswith(topic + "-") and lang not in c.get("known_miss", []):
+                text = c["q" if lang == "vi" else "q_en"]
+                st.button(text, key=f"ready_{c['id']}", on_click=ask_ready, args=(text,), width="stretch")
+    pending = st.session_state.pending.get(turns[-1].turn_id) if turns else None      # of this ticket, not of another one
+    for i in range(0, len(turns), 2):
+        with st.chat_message("user", avatar=":material/person:"):
+            st.markdown(turns[i].text)
+        d = details[turns[i + 1].turn_id]
+        with st.chat_message("assistant", avatar=":material/policy:"):
+            show_reply(d)
+            if d.checks or d.sources:
+                with st.expander(t("chat_details")):
+                    show_evidence(d)
+            if d is latest:
+                show_report_button(d)
+                if pending:
+                    with st.form("chat_details_form", clear_on_submit=True):
+                        st.caption(t("chat_fill"))
+                        columns = st.columns(len(pending["missing"]))
+                        given = {name: (days if name.startswith("days_") else choice)(col, name, key=f"chat_{name}")
+                                 for col, name in zip(columns, pending["missing"])}
+                        if st.form_submit_button(t("chat_send")) and any(v is not None for v in given.values()):
+                            typed = "; ".join(f"{t.fact(k)}: {v if k.startswith('days_') else t.option(k, v)}" for k, v in given.items() if v is not None)
+                            ask(typed, pending["question"], {**pending["facts"], **given})
+                            st.rerun()
+    show_feedback()
+    text = st.chat_input(t("chat_input"), key="chat_text") or st.session_state.pop("chat_ready", None)
+    if text:
+        question, facts = next_request(question_for_search(text, st.session_state.question_lang), pending, service.policies)
+        ask(text.strip(), question, facts)
+        if st.session_state.last_feedback is None:
+            st.rerun()
+        show_feedback()
+
+
+def notes_page():
+    saved_notes = [(scope_type, m) for scope_type, scope_id in (("agent", agent_id), ("ticket", ticket_id))
+                   for m in store.list_for_scope(scope_type, scope_id)]
+    st.subheader(t("notes", n=len(saved_notes)))
     st.caption(t("notes_help"))
-    st.toggle(t("use_notes"), value=True, key="memory_enabled")
+    st.session_state.use_notes = st.toggle(t("use_notes"), value=st.session_state.get("use_notes", True), key="memory_enabled")
     for scope_type, m in saved_notes:
         c1, c2 = st.columns([5, 1])
         c1.markdown(f"{m.text}  \n:gray[{t(NOTE_TYPES[m.memory_type])}, {t('all_my_tickets') if scope_type == 'agent' else ticket_id}]")
@@ -276,3 +335,74 @@ with st.expander(t("notes", n=len(saved_notes)), expanded="mem_feedback" in st.s
     kind_msg = st.session_state.pop("mem_feedback", None)
     if kind_msg:
         getattr(st, kind_msg[0])(kind_msg[1])
+
+
+QUESTION = st.Page(question_page, title=t("page_question"), url_path="question", default=True)
+ANSWER = st.Page(answer_page, title=t("page_answer"), url_path="answer")
+CHAT = st.Page(chat_page, title=t("page_chat"), url_path="chatbot")
+NOTES = st.Page(notes_page, title=t("page_notes"), url_path="notes")
+
+# ------------------------------------------------------------------ header, also on the sign-in pages
+left, right = st.columns([5, 1], vertical_alignment="center")
+with right.popover(st.session_state.ui_lang.upper(), icon=":material/language:", help=t("display_language")):
+    st.radio(t("display_language"), list(LANGUAGES), key="ui_lang", format_func=LANGUAGES.get)
+    st.radio(t("question_language"), ["auto", *LANGUAGES], key="question_lang", help=t("question_language_help"),
+             format_func=lambda v: t("auto") if v == "auto" else LANGUAGES[v])
+left.title("ShopNova Support Copilot")
+if st.query_params.get("lang", "en") != st.session_state.ui_lang:       # also after a page change, which clears the address
+    st.query_params["lang"] = st.session_state.ui_lang
+
+if "user" not in st.session_state:
+    st.navigation([QUESTION, ANSWER, CHAT, NOTES], position="hidden")       # keeps the address valid, but runs no page
+    st.markdown(t("intro"))
+    try:
+        auth_page.show(t, Accounts(db))
+    except DatabaseError:
+        st.error(t("db_error"))
+    st.stop()
+
+
+def sign_out():
+    lang = st.session_state.ui_lang
+    st.session_state.clear()                            # the next person must not see this agent's questions
+    st.session_state.ui_lang = lang
+    st.session_state.start_over = True
+
+
+menu = st.navigation([QUESTION, ANSWER, CHAT, NOTES], position="top")
+if st.session_state.pop("start_over", False):             # after a sign-out, the next person starts on the first page
+    st.switch_page(QUESTION)
+
+# ------------------------------------------------------------------ sidebar: trusted identity only
+with st.sidebar:
+    agent_id = st.session_state.user["username"]        # from the sign-in, never from the chat text
+    st.text(st.session_state.user["full_name"])
+    st.button(t("sign_out"), key="sign_out", on_click=sign_out)
+    ticket_id = st.selectbox(t("ticket"), list(tickets), format_func=lambda k: f"{k} · {tickets[k]}", key="ticket_id")
+    if st.button(t("clear"), key="clear_conv"):
+        st.session_state.setdefault("conversations", {}).pop((agent_id, ticket_id), None)
+        st.session_state.pop("last_feedback", None)
+        st.session_state.pop("kept_form", None)
+        st.rerun()
+    st.caption(t("version", v=CFG["app_version"], n=len(service.policies)))
+    changed = differences(policies, load_policies(PROJECT / CFG["kb_path"])) if (PROJECT / CFG["kb_path"]).is_file() else []
+    if changed:
+        st.warning(t("untested", ids=", ".join(changed)))
+
+# ------------------------------------------------------------------ main page
+if "toast" in st.session_state:                         # set by the previous run, just before the page was redrawn
+    message, icon = st.session_state.pop("toast")
+    st.toast(t(message), icon=icon)
+
+reported = open_reports(load_events())
+if reported:
+    st.error(t("stop", ids=", ".join(reported)))
+
+conversations = st.session_state.setdefault("conversations", {})
+turns: list[ConversationTurn] = conversations.setdefault((agent_id, ticket_id), [])
+details = st.session_state.setdefault("details", {})        # turn_id -> response (sources, notes, trace)
+latest = details.get(turns[-1].turn_id) if turns else None
+missing = {c["fact"] for c in latest.checks if c["state"] == "missing"} if latest else set()
+
+st.session_state.kept_choices = {name: st.session_state[name] for name in KEPT}
+menu.run()

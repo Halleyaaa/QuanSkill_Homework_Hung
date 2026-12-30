@@ -5,14 +5,12 @@ is enough for an alert, and the page then shows a warning until someone runs `py
 """
 from __future__ import annotations
 
-import json
 import logging
 import math
-import os
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
-DEFAULT_PATH = Path(__file__).resolve().parents[2] / "data" / "events" / "events.jsonl"
+from .database import Database, DatabaseError, utc_text, utc_time
+
 WINDOW_DAYS = 7
 MIN_REQUESTS = 20                # below this, a share means little
 MAX_NO_EVIDENCE = 0.40
@@ -20,40 +18,30 @@ MAX_ERRORS = 0.05
 MAX_P95_MS = 1000
 
 
-def events_path() -> Path:
-    return Path(os.environ.get("SHOPNOVA_EVENTS_PATH") or DEFAULT_PATH)
-
-
-def record(event: str, request_id: str = "", **fields) -> None:
-    """Append one event. A logging problem must never stop the agent's work."""
+def record(event: str, request_id: str = "", *, username: str | None = None, status: str | None = None, review_kind: str | None = None,
+           policies: tuple = (), latency_ms: float | None = None) -> bool:
+    """Save one event. A logging problem must never stop the agent's work."""
     try:
-        path = events_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        row = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "event": event, "request_id": request_id, **fields}
-        with open(path, "a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(row) + "\n")
-    except OSError as exc:
+        Database.open().run("INSERT INTO UsageEvents (event_time, event, request_id, username, status, review_kind, policies, latency_ms) "
+                            "VALUES (?,?,?,?,?,?,?,?)",
+                            (utc_text(datetime.now(timezone.utc).replace(microsecond=0)), event, request_id, username, status, review_kind,
+                             ",".join(policies), latency_ms))
+        return True
+    except DatabaseError as exc:
         logging.getLogger("shopnova.monitoring").warning("Event not saved: %s", type(exc).__name__)
+        return False
 
 
-def record_request(r) -> None:
-    record("request", r.request_id, status=r.status, review_kind=r.review_kind, policies=r.trace.get("topic_ids", []),
+def record_request(r, username: str | None = None) -> None:
+    record("request", r.request_id, username=username, status=r.status, review_kind=r.review_kind, policies=r.trace.get("topic_ids", []),
            latency_ms=round(1000 * (r.latency_seconds or 0), 2))
 
 
 def load_events() -> list[dict]:
-    rows = []
-    try:
-        for line in events_path().read_text(encoding="utf-8").splitlines():
-            try:
-                row = json.loads(line)
-                row["time"] = datetime.fromisoformat(row["time"])
-                rows.append(row)
-            except (ValueError, KeyError, TypeError):
-                continue                                # one damaged line must not hide the others
-    except OSError:
-        pass
-    return rows
+    """The requests of the last days, and every report however old it is."""
+    since = utc_text(datetime.now(timezone.utc) - timedelta(days=WINDOW_DAYS + 1))
+    rows = Database.open().query("SELECT * FROM UsageEvents WHERE event <> 'request' OR event_time >= ? ORDER BY event_id", (since,))
+    return [{**r, "time": utc_time(r["event_time"])} for r in rows]
 
 
 def open_reports(events: list[dict]) -> list[str]:

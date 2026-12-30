@@ -1,5 +1,4 @@
 """Policy text on the page, usage log and alerts."""
-import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -8,12 +7,6 @@ from copilot import monitoring as m
 from test_language import _page
 
 NOW = datetime(2027, 1, 5, tzinfo=timezone.utc)
-
-
-@pytest.fixture(autouse=True)
-def log(tmp_path, monkeypatch):
-    monkeypatch.setenv("SHOPNOVA_EVENTS_PATH", str(tmp_path / "events.jsonl"))
-    return tmp_path / "events.jsonl"
 
 
 def _requests(status, n, ms=5, age=1):
@@ -45,26 +38,19 @@ def test_one_wrong_draft_is_an_alert_until_resolved():
     assert m.summarize(m.load_events())["alerts"] == []
 
 
-def test_a_damaged_line_does_not_hide_a_report(log):
-    m.record("wrong_draft", "req_1")
-    log.write_text("{broken\n" + log.read_text(encoding="utf-8"), encoding="utf-8")
-    assert m.open_reports(m.load_events()) == ["req_1"]
-
-
 def test_log_problem_does_not_stop_the_app(tmp_path, monkeypatch):
-    monkeypatch.setenv("SHOPNOVA_EVENTS_PATH", str(tmp_path))        # a folder cannot be written as a file
-    m.record("request", "req_1")
-    assert m.load_events() == []
+    monkeypatch.setenv("SHOPNOVA_DB_CONFIG", str(tmp_path / "missing.json"))
+    assert m.record("request", "req_1") is False
 
 
-def test_page_opens_the_full_policy_and_logs_no_question_text(log):
+def test_page_opens_the_full_policy_and_logs_no_question_text():
     at = _page()
     at.button(key="ex_30").click().run()
     assert not at.exception and "Open policy KB-001" in [e.label for e in at.expander]
     assert any("selects \"Return item\" and prints the prepaid label" in x.value for x in at.markdown)      # a paragraph the draft leaves out
     assert any("Paragraph 1 (cited in this result)" == c.value for c in at.caption)
-    row = json.loads(log.read_text(encoding="utf-8").splitlines()[0])
-    assert row["status"] == "answer" and "sweater" not in log.read_text(encoding="utf-8")
+    row = m.load_events()[0]
+    assert row["status"] == "answer" and row["username"] == "agent_hung" and "sweater" not in str(row)
 
 
 def test_reporting_a_draft_warns_the_next_visitor():

@@ -53,11 +53,12 @@ def load_policies(kb_path: str | Path) -> list[dict]:
 
 
 def load_chunks(kb_path: str | Path) -> list[dict]:
+    return chunks_from_policies(load_policies(kb_path))
+
+
+def chunks_from_policies(policies: list[dict]) -> list[dict]:
     chunks = []
-    for line in Path(kb_path).read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        a = json.loads(line)
+    for a in policies:
         if not a.get("approved", False):
             continue                                   # only approved knowledge may be cited
         for p_no, para in enumerate([p for p in a["body"].split("\n\n") if p.strip()], start=1):

@@ -10,7 +10,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 FILES = sorted([str(p.relative_to(ROOT).as_posix()) for p in (ROOT / "src").rglob("*.py")]) + [
     "app.py", "healthcheck.py", "monitor.py", "requirements.txt", "configs/app_config.json", "data/knowledge_articles_w2.jsonl",
-    "data/build_policies.py", "data/build_policies_vi.py", "data/policies_vi.json", "data/knowledge_articles.jsonl", "docs/RELEASE_RULE.md", "eval/cases_dev.csv",
+    "data/build_policies.py", "data/build_policies_vi.py", "data/policies_vi.json", "data/knowledge_articles.jsonl", "docs/RELEASE_RULE.md",
+    "db/schema_sqlserver.sql", "db/setup_db.py", "data/golden_chat.json", "eval/run_golden_chat.py", "eval/cases_dev.csv",
     "eval/cases_test.csv", "eval/cases_vi_dev.csv", "eval/cases_vi_test.csv", "eval/run_vi_eval.py",
     "eval/results_final/vi_results.csv", "eval/results_final/vi_test_results.json", "eval/run_final_eval.py", "eval/run_retrieval_eval.py",
     "eval/results_final/retrieval_results.json", "eval/results_final/results.csv", "eval/results_final/test_results.json"]
@@ -27,13 +28,13 @@ def write():
     vi = json.loads((ROOT / "eval/results_final/vi_test_results.json").read_text(encoding="utf-8"))["candidate"]
     manifest = {"version": f"v{cfg['app_version']}", "candidate_hash": res["candidate_hash"], "decision": res["decision"],
                 "python": platform.python_version(),
-                "packages": {k: version(k) for k in ("streamlit", "scikit-learn", "numpy")},
+                "packages": {k: version(k) for k in ("streamlit", "scikit-learn", "numpy", "pyodbc")},
                 "files": {f: sha(f) for f in FILES}}
     (ROOT / "release/release_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     text = f"""Version: v{cfg['app_version']} (candidate hash {res['candidate_hash']})
 Route: local application, simulated deployment, no cloud
-Code: app.py, src/copilot/, eval/run_final_eval.py
-Data: data/knowledge_articles.jsonl (20 fictional policies, policy set final-v1.0)
+Code: app.py, src/copilot/, db/, eval/run_final_eval.py
+Data: data/knowledge_articles.jsonl (20 fictional policies, policy set final-v1.0), copied to the database by db/setup_db.py
 Method: TF-IDF (word 1-2 grams, mean of paragraph and best-sentence cosine) + rule checks on policy conditions; no LLM, no random seed
 Settings: abstention threshold {cfg['abstain_threshold']}, up to {cfg['max_chunks']} passages, up to {cfg['max_sentences_per_chunk']} sentences each
 Evaluation: eval/cases_test.csv (30 held-out cases, 12 difficult), eval/results_final/results.csv

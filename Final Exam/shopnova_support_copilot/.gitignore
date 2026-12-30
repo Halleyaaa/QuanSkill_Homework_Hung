@@ -4,3 +4,5 @@ __pycache__/
 .venv/
 data/memory/
 data/events/
+data/db/
+configs/database.local.json

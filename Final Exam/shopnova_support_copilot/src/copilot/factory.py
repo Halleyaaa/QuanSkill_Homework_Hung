@@ -1,16 +1,14 @@
 """Factory (Chapter 11 §§11.55–11.56): build the whole service once per artifact version.
 
-The cache key used by the Streamlit page is artifact_version(): a hash of the KB file and the config,
-so editing either one rebuilds the service, while ordinary reruns reuse it.
+The page passes in the policies it read from the database; tests and the evaluation use the project files.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 
 from .baseline import KeywordBaseline
-from .kb_backend import KBRAGService, load_chunks, load_policies
+from .kb_backend import KBRAGService, chunks_from_policies, load_policies
 from .memory import JSONMemoryStore, MemoryRetriever
 from .service import SupportAppService
 
@@ -22,24 +20,23 @@ def load_config(path: Path = CONFIG) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def artifact_version(config_path: Path = CONFIG) -> str:
+def build_service(config_path: Path = CONFIG, *, memory_path: str | Path | None = None,
+                  policies: list[dict] | None = None, store=None) -> SupportAppService:
+    """From the project files (tests, evaluation), or from policies and a note store that the caller read from the database."""
     cfg = load_config(config_path)
-    h = hashlib.sha256(Path(config_path).read_bytes())
-    h.update((ROOT / cfg["kb_path"]).read_bytes())
-    return h.hexdigest()[:16]
-
-
-def build_service(config_path: Path = CONFIG, *, memory_path: str | Path | None = None) -> SupportAppService:
-    cfg = load_config(config_path)
-    kb = ROOT / cfg["kb_path"]
-    if not kb.is_file():
-        raise FileNotFoundError("Required knowledge-base artifact is missing")
-    chunks = load_chunks(kb)
+    if policies is None:
+        kb = ROOT / cfg["kb_path"]
+        if not kb.is_file():
+            raise FileNotFoundError("Required knowledge-base artifact is missing")
+        policies = load_policies(kb)
+    policies = [p for p in policies if p.get("approved", False)]
+    chunks = chunks_from_policies(policies)
     backend = KBRAGService(chunks, abstain_threshold=cfg["abstain_threshold"], max_chunks=cfg["max_chunks"],
                            max_sentences_per_chunk=cfg["max_sentences_per_chunk"])
-    store = JSONMemoryStore(memory_path or ROOT / cfg["memory_path"])
+    if store is None:
+        store = JSONMemoryStore(memory_path or ROOT / cfg["memory_path"])
     service = SupportAppService(backend, memory_retriever=MemoryRetriever(store), article_catalog=backend.articles,
-                                policies={p["kb_id"]: p for p in load_policies(kb)})
+                                policies={p["kb_id"]: p for p in policies})
     service.memory_store = store                   # exposed for the inspector / save form
     return service
 

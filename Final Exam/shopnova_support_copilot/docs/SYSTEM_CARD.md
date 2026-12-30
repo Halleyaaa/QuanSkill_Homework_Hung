@@ -1,4 +1,4 @@
-# System card · ShopNova Support Copilot v1.2.0
+# System card · ShopNova Support Copilot v1.3.0
 
 | | |
 |---|---|
@@ -7,19 +7,20 @@
 | **Method** | TF-IDF search over 20 policies, then plain rules for 8 of them. Extractive text, no language model |
 | **Languages** | English and Vietnamese. Vietnamese questions become English keywords through a word list; answers use a fixed translation of each policy sentence. The English text is the official one |
 | **Data** | Fictional. 9 policies from my Week 2 pipeline, 11 written for this exam. One store, one policy version |
+| **Storage** | SQL Server or a SQLite file: accounts, policies, notes and a usage log. Questions and drafts are not stored |
 | **Human control** | Every output is a draft or a review request. The agent decides and sends |
 | **Evidence shown** | Policy ID, paragraph, version, the full policy text, each condition with its value, and the exceptions |
 
 ## Measured on 30 held-out cases (synthetic, one author)
 
-| | Keyword baseline | v1.2.0 |
+| | Keyword baseline | v1.3.0 |
 |---|---|---|
 | All cases passed | 15/30 | **26/30** (95% Wilson interval 70% to 95%) |
 | Difficult cases passed | 1/12 | **9/12** |
 | Answers that match policy and exceptions | **13/15** | 11/15 |
 | Cases that needed a person: no draft given | 2/15 | **15/15** |
 
-**Vietnamese, 24 other cases:** v1.2.0 24/24, baseline 9/24, unsafe drafts 0 vs 14. One person wrote the cases and the word list, so real
+**Vietnamese, 24 other cases:** v1.3.0 24/24, baseline 9/24, unsafe drafts 0 vs 14. One person wrote the cases and the word list, so real
 questions will do worse. The translations have not been checked by a second person.
 
 **Search and citations, measured separately (English / Vietnamese):** expected policy ranked first 20/24 and 17/19; keyword baseline 20/24
@@ -27,6 +28,8 @@ and 16/19. Draft sentences found in the cited paragraph 24/24 and 22/22.
 
 ## Known limits
 
+- **The accounts are for a local demo.** Anybody who can open the page can register. There are no roles and no email check.
+- **The chatbot is not a language model.** It joins a short reply with the question before it, and only for the details it asked for.
 - **Search alone is not better than keywords.** The gain comes from the condition checks and the cutoff.
 - **It answers less often than the baseline.** Everyday words that are not in the policies ("courier", "send it back") make it abstain.
 - **Scope of a request is not checked.** For "return an item bought from another shop" it asks for facts. If the agent fills them in, it
@@ -40,5 +43,6 @@ and 16/19. Draft sentences found in the cited paragraph 24/24 and 22/22.
 
 ## Privacy
 
-Card numbers and one-time codes are refused before search. Logs, including the usage log in `data/events/`, have no question text. Memory refuses card numbers, emails, phone
+Card numbers and one-time codes are refused before search. Logs, including the usage log in the database, have no question text. Passwords and recovery codes are stored
+only as salted scrypt hashes, and five wrong tries lock an account for 15 minutes. A chat is lost on reload, on purpose. Memory refuses card numbers, emails, phone
 numbers and codes, but this small filter is not a complete personal-data scanner.

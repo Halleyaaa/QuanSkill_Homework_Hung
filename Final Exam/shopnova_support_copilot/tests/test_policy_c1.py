@@ -87,8 +87,8 @@ def test_answering_opens_no_network_connection(service, monkeypatch):
 
 
 def _page():
-    from streamlit.testing.v1 import AppTest
-    return AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    from test_language import _page as page
+    return page()
 
 
 def _click(at, label):
@@ -101,12 +101,14 @@ def test_page_clarify_then_answer():
     at.text_area(key="question_box").set_value(RETURN)
     _click(at, "Check policy")
     assert "Need more information" in at.warning[0].value
+    _click(at, "Add the missing details")                                       # back to the Question page
     assert at.text_area(key="question_box").value == RETURN                     # question kept while a detail is missing
     at.number_input(key="f_delivery").set_value(10)
     at.selectbox(key="f_condition").set_value("unused")
     at.selectbox(key="f_type").set_value("regular")
     _click(at, "Check policy")
     assert "Draft ready" in at.success[0].value and any("within 30 days of delivery. " in m.value for m in at.markdown)
+    _click(at, "Ask another question")
     assert at.text_area(key="question_box").value == "" and at.number_input(key="f_delivery").value is None
 
 

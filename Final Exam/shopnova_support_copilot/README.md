@@ -1,4 +1,4 @@
-# ShopNova Support Copilot v1.2.0 — K10 Final Exam, project C1
+# ShopNova Support Copilot v1.3.0 — K10 Final Exam, project C1
 
 **Student:** Nguyen Tien Viet Hung · K10 · **Track:** C1 Policy answer assistant (fictional retailer ShopNova, synthetic data)
 
@@ -16,9 +16,38 @@ baseline, a frozen 30-case test, a release record and a recovery check.
 python -m venv .venv
 .venv\Scripts\Activate.ps1              # Windows PowerShell; macOS or Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
+python db/setup_db.py                   # creates the database (one local SQLite file) and prints READY
 python healthcheck.py                   # prints HEALTHY
 python -m streamlit run app.py          # opens http://localhost:8501
 ```
+
+On the first page, create an account. Any invented email works, for example `name@example.com`. Save the recovery code: it is the only way to
+reset a forgotten password, because the app sends no email.
+
+**With SQL Server and SSMS** (Windows, ODBC Driver 18, Windows sign-in): run `python db/setup_db.py --sqlserver` instead. In SSMS, connect to
+`localhost`, tick *Trust server certificate*, and open the database `ShopNovaCopilot`. Use `--server` or `--database` for other names.
+
+After signing in, the menu has four pages:
+
+| Page | Use |
+|---|---|
+| Question | the form: what the customer wants and the known details |
+| Answer | the latest result with conditions, exceptions, the full policy, and earlier questions |
+| Chatbot | the same checks as a chat, with 43 ready-made questions by topic (`data/golden_chat.json`) |
+| Notes | saved notes |
+
+The ready-made questions are a regression check, not new evidence: I wrote them together with the chatbot. Today 40/43 pass in Vietnamese and
+39/43 in English. The misses are marked `known_miss` with the cause, and the chatbot does not offer them.
+
+| Database table | Content |
+|---|---|
+| Users | accounts; passwords and recovery codes only as salted scrypt hashes |
+| Policies, PolicySentences, PolicyExceptions, PolicyDecisions, PolicyConditions | the 20 policies in English and Vietnamese |
+| Tickets, Notes | demo tickets and saved notes |
+| UsageEvents | status and time of each request, without the question or the draft |
+
+The app answers from the database. The evaluation uses `data/knowledge_articles.jsonl`. If the two differ, the page shows a warning and the
+health check fails, because the test results no longer describe the policies in use.
 
 | Try | Expected |
 |---|---|
@@ -31,12 +60,13 @@ python -m streamlit run app.py          # opens http://localhost:8501
 ## Check it
 
 ```bash
-python -m pytest -q tests                  # 83 tests
+python -m pytest -q tests                  # 141 tests, 13 of them only with SQL Server
 python eval/run_final_eval.py dev          # threshold sweep on development cases
 python eval/run_final_eval.py test         # baseline vs candidate on the frozen test cases
 python eval/run_vi_eval.py test            # the same comparison on 24 Vietnamese cases
 python eval/run_retrieval_eval.py          # search and citations, measured separately
 python monitor.py                          # usage in the last 7 days and alerts
+python eval/run_golden_chat.py             # the ready-made chatbot questions, both languages
 python release/recovery_check.py           # recovery drill on a disposable copy
 python release/make_release.py verify      # run this first: the evaluation rewrites its result files
 ```
@@ -66,13 +96,16 @@ bought from ShopNova. See `docs/SYSTEM_CARD.md`.
 app.py                         thin Streamlit page (render + collect input only)
 healthcheck.py                 startup check
 monitor.py                     usage numbers and alerts, from a local log without question text
-configs/app_config.json        paths, version, abstention threshold, demo agents/tickets
+configs/app_config.json        paths, version, abstention threshold, demo tickets
+db/                            schema_sqlserver.sql and setup_db.py (create the database, import the project data)
 data/knowledge_articles.jsonl  20 policies, built by data/build_policies.py (knowledge_articles_w2.jsonl = the 9 originals)
 data/policies_vi.json          Vietnamese text of every policy sentence, built by data/build_policies_vi.py
 src/copilot/                   W9–W10 modules + policy_checks.py (conditions) + baseline.py (keyword baseline)
                                + vietnamese.py (question word list) + language.py (labels in both languages)
                                + monitoring.py (usage log and alerts)
-tests/                         83 deterministic tests (Ch11, Ch12, C1, languages)
+                               + chat.py (chatbot replies and ready-made questions)
+                               + database.py, storage.py, accounts.py, auth_page.py (database, accounts, sign-in pages)
+tests/                         141 deterministic tests (Ch11, Ch12, C1, languages, accounts, database, pages, chatbot)
 eval/                          cases_dev.csv, cases_test.csv, cases_frozen.json, run_final_eval.py
 eval/results_final/            results.csv (every case, both versions), test_results.json, test_runs.log, chart
 eval/run_eval.py, results/     W10 evaluation, re-run on the 20 policies as a regression check

@@ -13,25 +13,74 @@ VI_PATH = Path(__file__).resolve().parents[2] / "data" / "policies_vi.json"
 UI = {  # key: (English, Vietnamese)
     "intro": ("Check what the policy allows **before** you reply to a customer.",
               "Kiểm tra chính sách cho phép gì **trước khi** trả lời khách hàng."),
-    "unavailable": ("The Support Copilot is currently unavailable. Check the knowledge-base artifact and config.",
-                    "Support Copilot hiện không hoạt động. Hãy kiểm tra file chính sách và cấu hình."),
+    "unavailable": ("The Support Copilot is currently unavailable. Check the database and the config.",
+                    "Support Copilot hiện không hoạt động. Hãy kiểm tra database và cấu hình."),
+    "sign_in_title": ("Sign in", "Đăng nhập"), "sign_in_button": ("Sign in", "Đăng nhập"),
+    "register_title": ("Create an account", "Tạo tài khoản"), "register_button": ("Create account", "Tạo tài khoản"),
+    "forgot_title": ("Forgot password", "Quên mật khẩu"), "forgot_button": ("Set new password", "Đặt mật khẩu mới"),
+    "forgot_help": ("Enter the recovery code you saved when you created the account. This app does not send email.",
+                    "Nhập mã khôi phục bạn đã lưu khi tạo tài khoản. Ứng dụng này không gửi email."),
+    "to_register": ("Create an account", "Tạo tài khoản"), "to_forgot": ("Forgot password?", "Quên mật khẩu?"),
+    "to_sign_in": ("Back to sign in", "Quay lại đăng nhập"),
+    "f_login": ("Username or email", "Tên đăng nhập hoặc email"), "f_password": ("Password", "Mật khẩu"),
+    "f_full_name": ("Full name", "Họ và tên"), "f_username": ("Username", "Tên đăng nhập"), "f_email": ("Email", "Email"),
+    "f_new_password": ("New password", "Mật khẩu mới"), "f_repeat": ("Repeat the password", "Nhập lại mật khẩu"),
+    "f_code": ("Recovery code", "Mã khôi phục"),
+    "help_username": ("3 to 30 characters: a-z, 0-9, dot, dash or underscore.", "3 đến 30 ký tự: a-z, 0-9, dấu chấm, gạch ngang hoặc gạch dưới."),
+    "help_email": ("Only used to sign in. An invented address such as name@example.com is fine.",
+                   "Chỉ dùng để đăng nhập. Có thể dùng địa chỉ giả như ten@example.com."),
+    "help_password": ("At least 8 characters. Do not reuse a password from another site.", "Ít nhất 8 ký tự. Đừng dùng lại mật khẩu của trang khác."),
+    "help_code": ("16 letters and numbers. Dashes are optional.", "16 chữ và số. Có thể bỏ dấu gạch ngang."),
+    "code_title": ("Save your recovery code", "Lưu mã khôi phục"),
+    "registered": ("Your account is ready.", "Tài khoản đã được tạo."),
+    "was_reset": ("Your password was changed. The old recovery code no longer works.", "Đã đổi mật khẩu. Mã khôi phục cũ không còn dùng được."),
+    "code_help": ("This is the only way to reset a forgotten password, and it is **shown only once**.",
+                  "Đây là cách duy nhất để đặt lại mật khẩu khi quên, và mã **chỉ hiện một lần**."),
+    "code_saved": ("I saved the code", "Tôi đã lưu mã"), "continue": ("Continue", "Tiếp tục"),
+    "err_username": ("Choose a username of 3 to 30 characters: a-z, 0-9, dot, dash or underscore.",
+                     "Tên đăng nhập cần 3 đến 30 ký tự: a-z, 0-9, dấu chấm, gạch ngang hoặc gạch dưới."),
+    "err_name": ("Enter your name (up to 80 characters).", "Hãy nhập họ tên (tối đa 80 ký tự)."),
+    "err_email": ("Enter a valid email address.", "Hãy nhập địa chỉ email hợp lệ."),
+    "err_password": ("The password must have 8 to 128 characters.", "Mật khẩu cần từ 8 đến 128 ký tự."),
+    "err_repeat": ("The two passwords are different.", "Hai mật khẩu không giống nhau."),
+    "err_taken": ("This username or email is already used.", "Tên đăng nhập hoặc email này đã được dùng."),
+    "err_sign_in": ("Wrong username or password.", "Sai tên đăng nhập hoặc mật khẩu."),
+    "err_reset": ("Wrong username or recovery code.", "Sai tên đăng nhập hoặc mã khôi phục."),
+    "err_locked": ("Too many wrong tries. Wait 15 minutes, then try again.", "Nhập sai quá nhiều lần. Hãy chờ 15 phút rồi thử lại."),
+    "page_question": ("Question", "Câu hỏi"), "page_answer": ("Answer", "Trả lời"), "page_chat": ("Chatbot", "Chatbot"),
+    "page_notes": ("Notes", "Ghi chú"),
+    "no_answer": ("There is no answer yet for this ticket. Ask a question first.", "Ticket này chưa có câu trả lời nào. Hãy đặt câu hỏi trước."),
+    "ask_new": ("Ask another question", "Đặt câu hỏi khác"), "go_ask": ("Go to Question", "Đến trang Câu hỏi"),
+    "add_details": ("Add the missing details", "Bổ sung thông tin còn thiếu"),
+    "chat_intro": ("Ask about a ShopNova policy. The replies come from the 20 policies, not from an AI model.",
+                   "Hỏi về chính sách của ShopNova. Câu trả lời lấy từ 20 chính sách, không do mô hình AI viết."),
+    "chat_ready": ("Ready-made questions", "Câu hỏi có sẵn"), "chat_topic": ("Topic", "Chủ đề"),
+    "chat_input": ("Type a question, or the missing details", "Nhập câu hỏi hoặc thông tin còn thiếu"),
+    "chat_details": ("Conditions, exceptions and source", "Điều kiện, ngoại lệ và nguồn"),
+    "chat_fill": ("Type the details, for example \"10 days, unused, regular item\", or choose them here:",
+                  "Nhập thông tin, ví dụ \"10 ngày, chưa dùng, hàng thường\", hoặc chọn ở đây:"),
+    "chat_send": ("Send details", "Gửi thông tin"),
+    "sign_out": ("Sign out", "Đăng xuất"),
+    "db_error": ("The database is not answering. Nothing was saved. Try again in a moment.",
+                 "Database không phản hồi. Chưa có gì được lưu. Hãy thử lại sau giây lát."),
+    "untested": ("Policies changed since the last test: {ids}. Check drafts with extra care.",
+                 "Chính sách đã thay đổi so với lần kiểm tra gần nhất: {ids}. Hãy kiểm tra bản nháp thật kỹ."),
     "display_language": ("Display language", "Ngôn ngữ hiển thị"),
     "question_language": ("Question language", "Ngôn ngữ câu hỏi"),
     "auto": ("Detect automatically", "Tự nhận diện"),
     "question_language_help": ("Which language to search in. Vietnamese works with or without accents.",
                                "Tìm theo ngôn ngữ nào. Tiếng Việt có dấu hoặc không dấu đều được."),
-    "signed_in": ("Signed in as (simulated)", "Đăng nhập với tên (mô phỏng)"),
     "ticket": ("Ticket", "Ticket"),
     "clear": ("Clear this ticket's questions", "Xóa các câu hỏi của ticket này"),
     "version": ("Version {v} · {n} fictional policies", "Phiên bản {v} · {n} chính sách giả lập"),
     "help_title": ("New here? How it works", "Mới dùng lần đầu? Xem cách dùng"),
     "help_steps": ("1. Describe what the customer wants, in English or Vietnamese.\n"
                    "2. Add the details you know. Leave the rest empty.\n"
-                   "3. You get a draft, a question about what is missing, or a note that a person must decide.\n\n"
+                   "3. The Answer page shows a draft, a question about what is missing, or a note that a person must decide.\n\n"
                    "The app never sends anything to the customer.",
                    "1. Mô tả khách muốn gì, bằng tiếng Việt hoặc tiếng Anh.\n"
                    "2. Điền những thông tin bạn biết. Chưa biết thì để trống.\n"
-                   "3. Bạn nhận được bản nháp, câu hỏi về thông tin còn thiếu, hoặc lời nhắc cần người quyết định.\n\n"
+                   "3. Trang Trả lời hiện bản nháp, câu hỏi về thông tin còn thiếu, hoặc lời nhắc cần người quyết định.\n\n"
                    "Ứng dụng không bao giờ tự gửi gì cho khách."),
     "try": ("Try an example", "Thử một ví dụ"),
     "ex_30": ("Return on day 30", "Trả hàng ngày 30"),
@@ -55,7 +104,7 @@ UI = {  # key: (English, Vietnamese)
     "help_policy": ("Leave as All policies unless you know which one applies.", "Để Tất cả chính sách nếu bạn chưa rõ mục nào áp dụng."),
     "submit": ("Check policy", "Kiểm tra chính sách"),
     "checking": ("Checking the policy...", "Đang kiểm tra chính sách..."),
-    "toast_sent": ("Question sent. The reply is ready on this page.", "Đã gửi câu hỏi. Câu trả lời đã có trên trang này."),
+    "toast_sent": ("Question sent. The reply is ready.", "Đã gửi câu hỏi. Câu trả lời đã có."),
     "toast_not_sent": ("Question not sent. See the message on the page.", "Chưa gửi được câu hỏi. Xem thông báo trên trang."),
     "toast_error": ("Question sent, but no reply could be made.", "Đã gửi câu hỏi nhưng chưa tạo được câu trả lời."),
     "draft": ("**Draft ready.** Check it, then reply to the customer yourself.",
@@ -137,11 +186,12 @@ def question_for_search(question: str, language: str = "auto") -> str:
 
 
 class Display:
-    def __init__(self, language: str):
+    def __init__(self, language: str, translations: dict | None = None):
         if language not in LANGUAGES:
             raise ValueError("Unknown language")
         self.vi = language == "vi"
-        self.data = json.loads(VI_PATH.read_text(encoding="utf-8")) if self.vi else None
+        """`translations` come from the database; without them the project file is used."""
+        self.data = (translations or json.loads(VI_PATH.read_text(encoding="utf-8"))) if self.vi else None
 
     def __call__(self, key: str, **values) -> str:
         text = UI[key][1 if self.vi else 0]

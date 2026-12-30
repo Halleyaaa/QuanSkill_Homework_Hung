@@ -68,11 +68,13 @@ def test_card_number_is_refused_in_vietnamese(service):
     assert service.rag_service.calls == before
 
 
-def _page(lang=None):
+def _page(lang=None, user="agent_hung"):
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30)
     if lang:
         at.query_params["lang"] = lang
+    if user:
+        at.session_state["user"] = {"username": user, "full_name": "Test Agent"}
     return at.run()
 
 

@@ -1,5 +1,6 @@
 streamlit==1.69.0
 scikit-learn==1.10.0
 numpy==2.6.0
+pyodbc==5.5.0          # SQL Server only; SQLite needs nothing
 matplotlib==3.11.2     # eval charts only
 pytest==9.2.0          # tests only
