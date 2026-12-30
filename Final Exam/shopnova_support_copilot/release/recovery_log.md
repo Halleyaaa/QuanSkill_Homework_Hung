@@ -1,6 +1,6 @@
 # Recovery log (simulation on a disposable copy)
 
-Run: 2026-12-30T09:53:36+00:00 · command: `python release/recovery_check.py`
+Run: 2026-12-30T10:49:49+00:00 · command: `python release/recovery_check.py`
 
 | Check | Result |
 |---|---|
