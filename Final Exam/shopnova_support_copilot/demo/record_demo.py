@@ -28,10 +28,13 @@ CAPTION_JS = """(t) => {
   let el = document.getElementById('demo-caption');
   if (!el) {
     el = document.createElement('div'); el.id = 'demo-caption';
-    Object.assign(el.style, {position:'fixed', top:'54px', pointerEvents:'none', left:'316px', right:'16px', zIndex: 999999,
+    Object.assign(el.style, {position:'fixed', top:'12px', pointerEvents:'none', left:'316px', right:'16px', zIndex: 999999,
       background:'rgba(15,118,110,0.96)', color:'#fff', font:'600 17px/1.35 system-ui, sans-serif',
       padding:'10px 16px', borderRadius:'10px', boxShadow:'0 4px 14px rgba(0,0,0,.25)'});
     document.body.appendChild(el);
+    const room = document.createElement('style');      // keeps the page content below the caption
+    room.textContent = "[data-testid='stMainBlockContainer']{padding-top:6.5rem !important}";
+    document.head.appendChild(room);
   }
   el.innerHTML = t;
 }"""
@@ -47,7 +50,7 @@ def script(page, database):
     def show(text, block="start"):
         el = page.get_by_text(text).first
         el.wait_for(timeout=15000)
-        el.evaluate("(e, b) => { e.style.scrollMarginTop = '185px'; e.scrollIntoView({block: b, behavior: 'smooth'}); }", block)
+        el.evaluate("(e, b) => { e.style.scrollMarginTop = '160px'; e.scrollIntoView({block: b, behavior: 'smooth'}); }", block)
         wait(900)
 
     def question(text):

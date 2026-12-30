@@ -64,7 +64,7 @@ Ranking alone is **not** better than keywords in English. The gain comes from th
 
 ## 5 · Release, recovery and value
 
-**Route:** local application with simulated deployment. `release/release.txt` and `release_manifest.json` tie version, code, data, settings and results together. **Recovery check** (simulation on a copy): healthy start → database file renamed → clear error and no answer → file restored → same request, same output. An account and a saved note also survived a restart. All 4 checks passed (`release/recovery_log.md`). **Alerts:** `monitor.py` reads the usage log, which has no question text. One draft reported as wrong puts a stop warning on the page. 141 automated tests pass; 13 of them need SQL Server.
+**Route:** local application with simulated deployment. `release/release.txt` and `release_manifest.json` tie version, code, data, settings and results together. **Recovery check** (simulation on a copy): healthy start → database file renamed → clear error and no answer → file restored → same request, same output. An account and a saved note also survived a restart. All 4 checks passed (`release/recovery_log.md`). **Alerts:** `monitor.py` reads the usage log, which has no question text. One draft reported as wrong puts a stop warning on the page. 142 automated tests pass; 13 of them need SQL Server.
 
 **Value (assumed, not measured).** 10 agents × 90 policy questions per month × 4 min saved × 70% adoption = 42 h/month. The app answered 11 of 15 answerable test cases, so I count 42 × 11/15 ≈ **31 h/month**. A pilot must measure the 4 minutes and the 70%.
 
