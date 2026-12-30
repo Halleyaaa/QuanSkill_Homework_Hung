@@ -75,6 +75,11 @@ LONGEST = max(len(p.split()) for p in PHRASES)
 GARMENT = r"(áo|quần|váy|giày|dép|túi|mũ|đèn|sách)"
 
 
+# "hơn 30 ngày", "1.005 ngày", "ba mươi lăm ngày", "4 tuần 5 ngày": the last number is not the whole answer, so no date is read
+UNSURE = (r"(?:\d[.,]|\d\s+|\d\s*[-–—]\s*|[-–—]|\b(?:hơn|trên|quá|dưới|ít nhất|tối thiểu|chưa đến|đến|tới|không phải|hoặc|hay|mươi|mười|trăm|"
+          r"lẻ|linh|tuần|tháng|năm)(?:\s+và)?\s+)$")
+
+
 def is_vietnamese(text: str) -> bool:
     if MARKED.search(unicodedata.normalize("NFC", text)):
         return True
@@ -91,7 +96,11 @@ def to_english(text: str) -> str:
     units = {fold(k): v for k, v in UNITS.items()}
     unit = "|".join(units)
 
+    unsure = re.compile(fold(UNSURE))
+
     def ago(m):
+        if unsure.search(m.string[:m.start("n")]):
+            return m.group()
         raw = m.group("n")
         n = raw if raw.isdigit() else {fold(k): v for k, v in NUMBERS.items()}[raw]
         return f" ⟦{n} {units[m.group('u')]} ago⟧ "

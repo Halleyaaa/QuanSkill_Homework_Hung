@@ -1,5 +1,5 @@
 {
-  "candidate_hash": "8e018d15b401b1af",
+  "candidate_hash": "23728196eafe1bf2",
   "baseline": {
     "all": {
       "passed": 15,
@@ -72,7 +72,7 @@
       0.703,
       0.947
     ],
-    "p95_ms": 2.22
+    "p95_ms": 2.32
   },
   "gates": {
     "pass rate >= 80%": true,

@@ -1,6 +1,6 @@
 # Recovery log (simulation on a disposable copy)
 
-Run: 2026-12-30T08:00:04+00:00 · command: `python release/recovery_check.py`
+Run: 2026-12-30T09:53:36+00:00 · command: `python release/recovery_check.py`
 
 | Check | Result |
 |---|---|
@@ -27,7 +27,7 @@ exit 0
 HEALTHY v1.3.0 database=sqlite policies=20
 known request -> answer | KB-001 · Return policy · ¶1 · v3.1 | Customers can return most items within 30 days of delivery. [S1] Final-sale items, gift cards and personalised products cannot be returned. [S1]
 exit 0
-page started: ShopNova Support Copilot
+page started: *ShopNova* Support Copilot
 ```
 
 ## 2. Database file renamed (simulated fault)
@@ -46,7 +46,7 @@ exit 0
 HEALTHY v1.3.0 database=sqlite policies=20
 known request -> answer | KB-001 · Return policy · ¶1 · v3.1 | Customers can return most items within 30 days of delivery. [S1] Final-sale items, gift cards and personalised products cannot be returned. [S1]
 exit 0
-page started: ShopNova Support Copilot
+page started: *ShopNova* Support Copilot
 ```
 
 ## 4. Account and note saved, then read by a new process

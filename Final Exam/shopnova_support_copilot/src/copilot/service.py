@@ -15,13 +15,11 @@ import time
 from uuid import uuid4
 
 from .conversation import contextualize, select_recent_history, summarize_older_turns
-from .memory import MemoryRetriever, select_within_budget
+from .memory import CARD, SECRET_VALUE, MemoryRetriever, select_within_budget
 from .policy_checks import case_policies, check_policy, clean_form
-from .schemas import AppResponse, AppSource, ContextualizedQuery, ConversationTurn, RAGRequest
+from .schemas import AppResponse, AppSource, ContextualizedQuery, ConversationTurn, RAGRequest, clean_text
 
 logger = logging.getLogger("shopnova.copilot")
-CARD_IN_QUESTION = re.compile(r"\b(?:\d[ -]?){13,19}\b")
-OTP_IN_QUESTION = re.compile(r"\b(otp|one-time code|cvv)\b\D{0,12}\d{3,8}\b", re.I)
 
 NOTE_LABEL = {
     "troubleshooting_attempt": "Already tried on this ticket",
@@ -48,8 +46,12 @@ class SupportAppService:
             return "Please enter a question."
         if len(cleaned) > self.max_question_characters:
             return "The question is too long for this application."
-        if CARD_IN_QUESTION.search(cleaned) or OTP_IN_QUESTION.search(cleaned):
-            return ("Please remove the card number or one-time code. Agents must never collect them "
+        return self._refuse_secret(cleaned)
+
+    @staticmethod
+    def _refuse_secret(text: str) -> str | None:
+        if CARD.search(text) or SECRET_VALUE.search(text):
+            return ("Please remove the card number, password or one-time code. Agents must never collect them "
                     "(KB-006, KB-007); the copilot does not process them.")
         return None
 
@@ -70,9 +72,11 @@ class SupportAppService:
     # ------------------------------------------------------------------ main entry point
     def ask(self, question: str, *, article_id: str | None = None,
             history: list[ConversationTurn] | None = None, agent_id: str = "agent_demo",
-            ticket_id: str | None = None, memory_enabled: bool = True, facts: dict | None = None) -> AppResponse:
+            ticket_id: str | None = None, memory_enabled: bool = True, facts: dict | None = None, typed: str | None = None) -> AppResponse:
+        """`typed` is what the agent wrote, when `question` is its English form. Both are checked, because a translation can hide a secret."""
         request_id = "req_" + uuid4().hex[:12]
-        error = self.validate_question(question)
+        question = clean_text(question)
+        error = self.validate_question(question if typed is None else clean_text(typed)) or self._refuse_secret(question)
         if error:
             return AppResponse("invalid", request_id, message=error)
         if article_id is not None and article_id not in self.article_catalog:
@@ -111,16 +115,16 @@ class SupportAppService:
             return result("abstain", message="This looks like a follow-up, but there is no earlier topic in this "
                                              "conversation. Please name the topic (e.g. refund, delivery).")
 
-        # scoped memory: identity and ticket come from trusted configuration, never from the chat text
-        selected = []
-        if memory_enabled and self.memory_retriever is not None:
-            scopes = [("agent", agent_id)] + ([("ticket", ticket_id)] if ticket_id else [])
-            ranked, candidates = self.memory_retriever.retrieve(cq.retrieval_question, scopes)
-            selected = select_within_budget(ranked)
-            trace.update(memory_candidate_ids=candidates, memory_ids=[s.memory.memory_id for s in selected],
-                         memory_scores={s.memory.memory_id: round(s.score, 3) for s in selected})
-
         try:
+            # scoped memory: identity and ticket come from trusted configuration, never from the chat text
+            selected = []
+            if memory_enabled and self.memory_retriever is not None:
+                scopes = [("agent", agent_id)] + ([("ticket", ticket_id)] if ticket_id else [])
+                ranked, candidates = self.memory_retriever.retrieve(cq.retrieval_question, scopes)
+                selected = select_within_budget(ranked)
+                trace.update(memory_candidate_ids=candidates, memory_ids=[s.memory.memory_id for s in selected],
+                             memory_scores={s.memory.memory_id: round(s.score, 3) for s in selected})
+
             rag = self.rag_service.ask(RAGRequest(cq.retrieval_question, article_id))
             if not rag.success or rag.response is None:
                 logger.warning("request_id=%s backend unsuccessful/incomplete", request_id)

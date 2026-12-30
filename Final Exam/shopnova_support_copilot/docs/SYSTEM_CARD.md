@@ -38,11 +38,12 @@ and 16/19. Draft sentences found in the cited paragraph 24/24 and 22/22.
 - **Vietnamese covers only the words in the list.** Text without accents is less certain: "doi" can mean *exchange* or *ask for* (case VT14
   was sent to a person without the right policy).
 - Saved notes in Vietnamese are stored, but a ticket note is shown again only when it shares English words with the question.
-- Facts are typed by the agent or read by simple patterns. The app cannot verify them.
+- Facts are typed by the agent or read by simple patterns. The app cannot verify them. An unclear date ("over 30 days ago") is asked for, but
+  "about 30 days ago" is read as 30.
 - The cases and the system have the same author, so real tickets will probably be harder.
 
 ## Privacy
 
-Card numbers and one-time codes are refused before search. Logs, including the usage log in the database, have no question text. Passwords and recovery codes are stored
+Card numbers, passwords and one-time codes are refused before search. The browser loads the page fonts from Google Fonts. Logs, including the usage log in the database, have no question text. Passwords and recovery codes are stored
 only as salted scrypt hashes, and five wrong tries lock an account for 15 minutes. A chat is lost on reload, on purpose. Memory refuses card numbers, emails, phone
-numbers and codes, but this small filter is not a complete personal-data scanner.
+numbers, national ID numbers and codes, but this small filter is not a complete personal-data scanner.

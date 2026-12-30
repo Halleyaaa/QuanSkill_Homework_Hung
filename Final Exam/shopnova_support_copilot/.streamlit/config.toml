@@ -1,10 +1,57 @@
 [client]
-toolbarMode = "minimal"
+showErrorDetails = "none"         # an unexpected error shows a short message, never code or file paths
+toolbarMode = "viewer"          # not "minimal": the light/dark switch needs the theme menu, which app.py hides
 
 [browser]
 gatherUsageStats = false
 
+# Sage, ivory and brass. The fonts come from Google Fonts and cover Vietnamese; without internet the system fonts are used.
 [theme]
-primaryColor = "#0F766E"
-baseRadius = "small"
-headingFontSizes = ["2.1rem", "1.6rem", "1.35rem"]
+font = "Be Vietnam Pro:https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+headingFont = "Cormorant Garamond:https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&display=swap"
+headingFontSizes = ["2rem", "2rem", "1.5rem"]
+baseFontSize = 15
+baseRadius = "0.6rem"
+buttonRadius = "full"
+
+[theme.light]
+primaryColor = "#4F6342"
+backgroundColor = "#FBF8EF"
+secondaryBackgroundColor = "#F1EDDF"
+textColor = "#2E352B"
+borderColor = "#D3D2BC"
+linkColor = "#75571F"
+greenTextColor = "#3B5030"
+greenBackgroundColor = "#E4EAD5"
+redTextColor = "#86301F"
+redBackgroundColor = "#F6E1D8"
+yellowTextColor = "#66490C"
+yellowBackgroundColor = "#F5E8C6"
+blueTextColor = "#33504A"
+blueBackgroundColor = "#E0E9E2"
+
+[theme.light.sidebar]
+backgroundColor = "#F0F1E6"
+secondaryBackgroundColor = "#FFFEFA"
+borderColor = "#CDD3BA"
+
+[theme.dark]
+primaryColor = "#5F7550"
+backgroundColor = "#141A15"
+secondaryBackgroundColor = "#202A20"
+textColor = "#F1EDDF"
+borderColor = "#3C4938"
+linkColor = "#D9BC85"
+greenTextColor = "#C3D3AC"
+greenBackgroundColor = "#26351F"
+redTextColor = "#F1B8A5"
+redBackgroundColor = "#43241C"
+yellowTextColor = "#EDD292"
+yellowBackgroundColor = "#3B3118"
+blueTextColor = "#B5D0C6"
+blueBackgroundColor = "#1E322C"
+
+[theme.dark.sidebar]
+backgroundColor = "#1A221A"
+secondaryBackgroundColor = "#2A3629"
+borderColor = "#46543F"

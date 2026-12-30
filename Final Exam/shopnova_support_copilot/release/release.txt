@@ -1,4 +1,4 @@
-Version: v1.3.0 (candidate hash 8e018d15b401b1af)
+Version: v1.3.0 (candidate hash 23728196eafe1bf2)
 Route: local application, simulated deployment, no cloud
 Code: app.py, src/copilot/, db/, eval/run_final_eval.py
 Data: data/knowledge_articles.jsonl (20 fictional policies, policy set final-v1.0), copied to the database by db/setup_db.py

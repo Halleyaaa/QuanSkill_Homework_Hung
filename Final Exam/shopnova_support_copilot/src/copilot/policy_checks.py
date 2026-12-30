@@ -27,6 +27,10 @@ NUMBER = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
 UNIT = {"day": 1, "week": 7, "month": 30, "year": 365}
 AGO = re.compile(r"\b(\d{1,4}|" + "|".join(NUMBER) + r")\s+(day|week|month|year)s?\s+ago\b|\b(yesterday|today)\b", re.I)
 EVENT = re.compile(r"\b(?:(deliver\w*|receiv\w*|arriv\w*|got)|(bought|purchas\w*|order(?:ed)?|paid))\b", re.I)
+# "over 30 days ago", "1,005 days", "thirty-five days" or "4 weeks and 5 days": the number next to "days" is not the whole answer
+UNSURE = re.compile(r"(?:\d[.,]|\d\s+|\d\s*[-–—]\s*|[-–—]|\b(?:over|more than|at least|under|less than|up to|within|not|or|to|than|"
+                    r"(?:hundred|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|days?|weeks?|months?|years?)(?:\s+and)?)\s+)$", re.I)
+OTHER_ACT = re.compile(r"\b(wants?|asks?|asked|needs?|says?|said|calls?|called|contact\w*|return\w*|exchang\w*|refund\w*|cancel\w*)\b", re.I)
 PATTERNS = {   # first match wins, so the more specific pattern comes first
     "item_condition": [
         ("unused", r"\b(unused|unopened|never (?:been )?(?:used|opened|worn)|not (?:been )?(?:used|opened|worn)|still sealed)\b"),
@@ -58,23 +62,36 @@ class PolicyOutcome:
 
 
 def extract_facts(question: str) -> dict:
-    facts = {}
+    """What the text states clearly. Unsure or contradicting dates are left out, so the app asks instead of guessing."""
+    facts, times = {}, {}
+    events = list(EVENT.finditer(question))
     for m in AGO.finditer(question):
         n = {"yesterday": 1, "today": 0}.get((m.group(3) or "").lower())
         if n is None:
             raw = m.group(1).lower()
             n = (int(raw) if raw.isdigit() else NUMBER[raw]) * UNIT[m.group(2).lower()]
-        events = list(EVENT.finditer(question))
         if not events:
             continue
         before = [e for e in events if e.end() <= m.start()]
         event = before[-1] if before else events[0]
-        facts.setdefault("days_since_delivery" if event.group(1) else "days_since_purchase", n)
+        if m.group(3):                                  # "wants to return it today" does not say when it was received
+            between = question[event.end():m.start()] if before else question[m.end():event.start()]
+            if OTHER_ACT.search(between) or (not before and len(between.split()) > 1):
+                continue
+        unsure = UNSURE.search(question[:m.start()])
+        times.setdefault("days_since_delivery" if event.group(1) else "days_since_purchase", set()).add(None if unsure else n)
+    for fact, values in times.items():
+        if len(values) == 1 and None not in values:
+            facts[fact] = values.pop()
     for fact, patterns in PATTERNS.items():
         for value, pattern in patterns:
             if re.search(pattern, question, re.I):
                 facts[fact] = value
                 break
+    if facts.get("item_condition") == "unused":         # "unused ... and is used": the less favourable statement counts
+        rest = re.sub(PATTERNS["item_condition"][0][1], " ", question, flags=re.I)
+        worse = [v for v, pattern in PATTERNS["item_condition"] if v in {"damaged", "defective", "opened"} and re.search(pattern, rest, re.I)]
+        facts["item_condition"] = worse[0] if worse else "unused"
     return facts
 
 

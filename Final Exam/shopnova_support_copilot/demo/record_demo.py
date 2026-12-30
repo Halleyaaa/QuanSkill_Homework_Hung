@@ -28,10 +28,13 @@ CAPTION_JS = """(t) => {
   let el = document.getElementById('demo-caption');
   if (!el) {
     el = document.createElement('div'); el.id = 'demo-caption';
-    Object.assign(el.style, {position:'fixed', top:'54px', pointerEvents:'none', left:'316px', right:'16px', zIndex: 999999,
-      background:'rgba(15,118,110,0.96)', color:'#fff', font:'600 17px/1.35 system-ui, sans-serif',
+    Object.assign(el.style, {position:'fixed', top:'12px', pointerEvents:'none', left:'316px', right:'16px', zIndex: 999999,
+      background:'rgba(62,80,52,0.97)', color:'#fff', font:'600 17px/1.35 system-ui, sans-serif',
       padding:'10px 16px', borderRadius:'10px', boxShadow:'0 4px 14px rgba(0,0,0,.25)'});
     document.body.appendChild(el);
+    const room = document.createElement('style');      // keeps the page content below the caption
+    room.textContent = "[data-testid='stMainBlockContainer']{padding-top:6.5rem !important}";
+    document.head.appendChild(room);
   }
   el.innerHTML = t;
 }"""
@@ -47,7 +50,7 @@ def script(page, database):
     def show(text, block="start"):
         el = page.get_by_text(text).first
         el.wait_for(timeout=15000)
-        el.evaluate("(e, b) => { e.style.scrollMarginTop = '185px'; e.scrollIntoView({block: b, behavior: 'smooth'}); }", block)
+        el.evaluate("(e, b) => { e.style.scrollMarginTop = '160px'; e.scrollIntoView({block: b, behavior: 'smooth'}); }", block)
         wait(900)
 
     def question(text):
@@ -78,7 +81,7 @@ def script(page, database):
         wait(1200)
 
     def menu(name):
-        page.get_by_test_id("stTopNavLinkContainer").filter(has_text=name).first.click()
+        page.get_by_test_id("stSidebarNavLink").filter(has_text=name).first.click()
         wait(900)
 
     def sign_in():
@@ -102,6 +105,13 @@ def script(page, database):
     sign_in()
     cap("The menu has four pages: Question, Answer, Chatbot and Notes", "New users get a short guide and four examples")
     wait(4000); shot("00_start")
+    switch = page.get_by_role("switch", name="Dark mode")
+    cap("The sun and moon switch changes the page between light and dark")
+    wait(1200)
+    switch.click()
+    wait(4200); shot("12_dark")
+    switch.click()
+    wait(3200)
 
     cap("1 · Normal case: the agent asks about a return", "No facts yet, so the app must not guess")
     question(RETURN)
@@ -134,6 +144,16 @@ def script(page, database):
     wait(6500); shot("03_decision")
 
     another()
+    cap("2 · Unclear date: the customer says 'over 30 days ago'")
+    question("Customer wants to return an unused regular sweater received over 30 days ago")
+    ask()
+    show("Need more information")
+    show("Customer wants to return an unused")            # the heading has two lines
+    cap("2 · The app does not guess the number: it asks for the exact days", "The other facts were read from the sentence")
+    wait(5000); shot("13_unclear_date")
+
+    page.get_by_role("button", name="Add the missing details").click()
+    ready()
     cap("3 · Not covered by any policy")
     question("Can the customer pay in monthly instalments?")
     ask()
@@ -152,6 +172,7 @@ def script(page, database):
     wait(7000); shot("05_failure")
 
     page.get_by_role("button", name="Clear this ticket's questions").click()
+    page.get_by_role("button", name="Yes, delete").click()
     wait(900)
     cap("5 · The globe menu changes the page to Vietnamese")
     page.get_by_test_id("stPopover").get_by_role("button").click()
